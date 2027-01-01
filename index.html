@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>隔油器选型计算器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f4; --surface:#ffffff; --surface-2:#f6f9fa; --ink:#10222b; --ink-2:#47616d; --ink-3:#7b939e;
+  --line:#d8e2e7; --line-strong:#b9cbd3;
+  --navy:#0b2531; --navy-2:#10384a; --navy-3:#14586b; --teal:#0e7c86; --teal-bright:#17a2b0; --teal-soft:#e2f2f3;
+  --accent-bright:#5fd0da; --accent-pale:#8fd8df; --on-dark:#eaf4f7; --on-dark-2:#b9d2db; --on-dark-3:#9dbec8; --diagram-line:#cfe6ec;
+  --amber:#c47b12; --amber-soft:#fdf1de; --good:#177a4c; --bad:#b3382e;
+  --shadow:0 18px 44px rgba(11,37,49,.10),0 2px 8px rgba(11,37,49,.06);
+  --shadow-sm:0 4px 16px rgba(11,37,49,.07);
+  --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="engineering"]{
+    --bg:#0a151b; --surface:#112129; --surface-2:#162a34; --ink:#e8f1f4; --ink-2:#a9bfc8; --ink-3:#7d97a2;
+    --line:#233b46; --line-strong:#33505d;
+    --navy:#071a23; --navy-2:#0d2c3a; --navy-3:#0f4256; --teal:#2bb3bf; --teal-bright:#45c7d2; --teal-soft:#12333a;
+    --amber:#e0a24a; --amber-soft:#33260f; --good:#4cc38a; --bad:#f08a80;
+    --shadow:0 18px 44px rgba(0,0,0,.42); --shadow-sm:0 4px 16px rgba(0,0,0,.32);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans","Noto Sans SC","Noto Sans TC",-apple-system,"PingFang SC","PingFang TC","Microsoft YaHei","Microsoft JhengHei",sans-serif;
+  font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:var(--teal)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+section{scroll-margin-top:76px}
+
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 62%,var(--navy-3) 100%);color:var(--on-dark);overflow:hidden;position:relative}
+.hero::after{content:"";position:absolute;inset:auto -120px -190px auto;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(23,162,176,.35),transparent 65%);pointer-events:none}
+.hero-inner{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:34px 0 44px;position:relative;z-index:1}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.14em;
+  color:var(--accent-pale);border:1px solid rgba(143,216,223,.4);border-radius:999px;padding:5px 14px}
+.hero h1{margin:18px 0 12px;font-size:clamp(30px,4.6vw,48px);line-height:1.18;font-weight:900;letter-spacing:.01em}
+.hero h1 .accent{color:var(--accent-bright)}
+.hero p.lead{margin:0;max-width:34em;color:var(--on-dark-2);font-size:16.5px}
+.hero-facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.hero-facts span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:12px;
+  padding:8px 14px;font-size:13.5px;color:var(--on-dark)}
+.hero-facts b{color:#fff;font-family:"IBM Plex Mono",monospace;font-weight:600}
+.hero-diagram{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius);padding:20px 22px 14px}
+.hero-diagram svg{width:100%;height:auto;display:block}
+.hero-diagram figcaption{font-size:12.5px;color:var(--on-dark-3);text-align:center;padding-top:8px}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0;align-items:center}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav a{flex:0 0 auto;text-decoration:none;color:var(--ink-2);font-weight:700;font-size:14.5px;
+  padding:9px 16px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover{background:var(--teal-soft);color:var(--teal)}
+.nav a .no{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--teal);margin-right:7px;font-weight:600}
+
+/* ---------- section heads ---------- */
+.sec{padding:52px 0 8px}
+.sec-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:22px;flex-wrap:wrap}
+.sec-head .no{margin-top:5px}
+.sec-head .no{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--teal);
+  border:1.5px solid var(--teal);border-radius:8px;padding:2px 9px;line-height:1.5}
+.sec-head h2{margin:0;font-size:clamp(23px,3vw,30px);font-weight:900;line-height:1.25}
+.sec-head p{margin:0;color:var(--ink-2);font-size:14.5px;max-width:44em}
+
+/* ---------- calculator ---------- */
+.calc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:22px;align-items:start}
+.calc-grid>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.card-pad{padding:24px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.toolbar .group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line-strong);background:var(--surface);border-radius:11px;padding:9px 16px;
+  font-weight:700;font-size:14px;min-height:42px;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-bright);color:#fff}
+.btn.ghost{border-color:transparent;color:var(--ink-2)}
+.btn.ghost:hover{color:var(--bad)}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 16px;font-weight:700;font-size:14px;min-height:38px;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--teal);box-shadow:var(--shadow-sm)}
+.field-label{font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:7px;display:block}
+.toolbar-note{font-size:13px;color:var(--ink-3)}
+
+.sink{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--surface-2);margin-bottom:14px}
+.sink-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sink-badge{width:30px;height:30px;flex:0 0 auto;border-radius:9px;background:var(--navy-2);color:#fff;
+  display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px}
+.sink-name{border:0;background:transparent;font-weight:800;font-size:16px;padding:6px 8px;border-radius:8px;min-width:0;flex:1}
+.sink-name:hover,.sink-name:focus{background:var(--surface)}
+.sink-gpm{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--teal);font-weight:600;white-space:nowrap}
+.icon-btn{border:0;background:transparent;color:var(--ink-3);width:38px;height:38px;border-radius:9px;font-size:17px;flex:0 0 auto}
+.icon-btn:hover{color:var(--bad);background:var(--surface)}
+.dim-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dim{min-width:0}
+.dim label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
+.dim .unit{color:var(--ink-3);font-weight:500}
+.dim input{width:100%;border:1.5px solid var(--line-strong);border-radius:11px;background:var(--surface);
+  padding:11px 12px;font-family:"IBM Plex Mono",monospace;font-size:16px;font-weight:600;min-height:48px}
+.dim input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 22%,transparent)}
+.dim input.invalid{border-color:var(--bad)}
+.sink-sub{margin-top:12px;font-size:13px;color:var(--ink-2);font-family:"IBM Plex Mono",monospace}
+.add-sink{width:100%;border:1.5px dashed var(--line-strong);background:transparent;border-radius:14px;
+  padding:15px;font-weight:800;color:var(--ink-2);min-height:52px;font-size:15px}
+.add-sink:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-soft)}
+
+/* result panel */
+.result{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%);color:var(--on-dark);border-radius:var(--radius);
+  padding:26px;box-shadow:var(--shadow);position:sticky;top:76px}
+.result .r-label{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--accent-pale)}
+.result-main{display:flex;align-items:baseline;gap:14px;margin:8px 0 2px;flex-wrap:wrap}
+.result-main .big{font-family:"IBM Plex Mono",monospace;font-size:clamp(52px,7vw,72px);font-weight:600;line-height:1;color:#fff}
+.result-main .unit{font-size:19px;font-weight:800;color:var(--accent-pale)}
+.result-main .arrow{color:#5f8896;font-size:26px}
+.result-main .sel{font-family:"IBM Plex Mono",monospace;font-size:clamp(34px,4.6vw,44px);font-weight:600;color:var(--accent-bright);line-height:1}
+.result-sub{color:var(--on-dark-2);font-size:14px;margin:4px 0 0}
+.result-sub b{color:#fff}
+.scale{margin:22px 0 6px}
+.scale-track{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.14)}
+.scale-fill{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--accent-pale),var(--accent-bright));transition:width .35s ease}
+.scale-marker{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--teal-bright);
+  transform:translate(-50%,-50%);transition:left .35s ease}
+.scale-ticks{position:relative;height:22px;margin-top:6px}
+.scale-ticks span{position:absolute;transform:translateX(-50%);font-family:"IBM Plex Mono",monospace;font-size:11px;color:#7fa3af}
+.scale-ticks span.on{color:var(--accent-bright);font-weight:600}
+.breakdown{margin-top:18px;border-top:1px solid rgba(255,255,255,.14);padding-top:16px;display:grid;gap:9px}
+.breakdown div{display:flex;justify-content:space-between;gap:16px;font-size:14px;color:var(--on-dark-2)}
+.breakdown b{font-family:"IBM Plex Mono",monospace;color:#fff;font-weight:600;text-align:right}
+.match-title{margin:20px 0 10px;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--accent-pale)}
+.match{display:grid;gap:10px}
+.match-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:13px;padding:14px 16px}
+.match-card .model{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:17px;color:#fff;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.match-card .tag{font-family:inherit;font-size:12px;font-weight:700;background:rgba(95,208,218,.18);color:var(--accent-pale);
+  border-radius:999px;padding:2px 10px;align-self:center}
+.match-card .dims{font-size:13px;color:var(--on-dark-2);margin-top:5px;font-family:"IBM Plex Mono",monospace;line-height:1.7}
+.result .warn{background:rgba(224,162,74,.14);border:1px solid rgba(224,162,74,.45);color:#f3d9ae;
+  border-radius:12px;padding:12px 15px;font-size:14px;margin-top:16px}
+.result-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.result-actions .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:var(--on-dark)}
+.result-actions .btn:hover{border-color:var(--accent-bright);color:var(--accent-bright)}
+.copy-ok{font-size:13.5px;color:var(--accent-bright);align-self:center;font-weight:700}
+
+/* ---------- steps / formula ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);position:relative}
+.step .n{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--teal)}
+.step h3{margin:8px 0 6px;font-size:16.5px;font-weight:800}
+.step p{margin:0;font-size:14px;color:var(--ink-2)}
+.step .f{margin-top:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  padding:9px 12px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.formula-bar{margin-top:14px;background:var(--navy);color:var(--on-dark);border-radius:var(--radius);padding:20px 24px;
+  display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;justify-content:space-between}
+.formula-bar .eq{font-family:"IBM Plex Mono",monospace;font-size:clamp(14px,2.2vw,17.5px);color:#fff}
+.formula-bar .eq b{color:var(--accent-bright);font-weight:600}
+.formula-bar p{margin:0;font-size:13.5px;color:var(--on-dark-3);max-width:30em}
+.callout{display:flex;gap:14px;background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);
+  border-radius:var(--radius);padding:18px 20px;margin-top:14px;font-size:14.5px}
+.callout .ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--amber);color:#fff;
+  display:grid;place-items:center;font-weight:900}
+.callout p{margin:0;color:var(--ink)}
+.callout b{font-weight:800}
+
+/* ---------- choose ---------- */
+.choose-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.choose{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm)}
+.choose .gpm{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:600;color:var(--teal)}
+.choose h3{margin:4px 0 8px;font-size:16px;font-weight:800}
+.choose p{margin:0;font-size:14px;color:var(--ink-2)}
+.choose ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-2);display:grid;gap:4px}
+.choose .mono{color:var(--ink)}
+
+/* ---------- model library ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1.5px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:8px 17px;
+  font-weight:700;font-size:14px;min-height:42px;font-family:"IBM Plex Mono",monospace}
+.chip:hover{border-color:var(--teal);color:var(--teal)}
+.chip[aria-pressed="true"]{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+.table-card{overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+thead th{text-align:left;font-size:12.5px;letter-spacing:.06em;color:var(--ink-3);font-weight:700;
+  padding:15px 16px;border-bottom:2px solid var(--line);background:var(--surface-2);white-space:nowrap}
+tbody td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr.hl{background:var(--teal-soft)}
+td.model{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+td.num,th.num{font-family:"IBM Plex Mono",monospace;text-align:right;white-space:nowrap}
+td .note-tag{font-size:12px;font-weight:700;color:var(--teal);background:var(--teal-soft);border-radius:999px;padding:2px 10px;white-space:nowrap}
+tr.hl td .note-tag{background:var(--surface)}
+.table-note{padding:14px 20px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--line);background:var(--surface-2)}
+
+/* ---------- install ---------- */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{border:1.5px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:10px 18px;
+  font-weight:800;font-size:14.5px;min-height:46px}
+.tab:hover{border-color:var(--teal);color:var(--teal)}
+.tab[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.install-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:0;overflow:hidden}
+.install-fig{background:var(--surface-2);border-right:1px solid var(--line);padding:26px;display:grid;place-items:center}
+.install-fig svg{width:100%;max-width:380px;height:auto}
+.install-body{padding:26px}
+.install-body h3{margin:0 0 4px;font-size:19px;font-weight:900}
+.install-body .when{color:var(--teal);font-weight:700;font-size:14px;margin:0 0 14px}
+.install-body ol{margin:0;padding-left:22px;display:grid;gap:9px;font-size:14.5px;color:var(--ink-2)}
+.install-body ol b{color:var(--ink)}
+.shared{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.shared div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:13.5px;color:var(--ink-2)}
+.shared b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:3px}
+
+/* ---------- faq / footer ---------- */
+.faq{display:grid;gap:10px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+summary{cursor:pointer;font-weight:800;font-size:15.5px;padding:17px 20px;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center;min-height:54px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:"IBM Plex Mono",monospace;font-size:20px;color:var(--teal);flex:0 0 auto}
+details[open ] summary::after{content:"–"}
+details .a{padding:0 20px 18px;color:var(--ink-2);font-size:14.5px}
+details .a p{margin:0 0 8px}
+details .a p:last-child{margin:0}
+footer{margin-top:60px;background:var(--navy);color:var(--on-dark-3);padding:38px 0 46px;font-size:13.5px}
+footer .cols{display:grid;grid-template-columns:1.2fr .8fr;gap:34px}
+footer h4{margin:0 0 10px;color:#fff;font-size:15px}
+footer p{margin:0 0 8px}
+footer a{color:var(--accent-bright);text-decoration:none}
+footer a:hover{text-decoration:underline}
+footer ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- photos & icons ---------- */
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.photos figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.photos img.contain{object-fit:contain;background:#fff;padding:10px}
+.photos figcaption{padding:14px 18px 16px}
+.photos figcaption b{display:block;font-size:15px;font-weight:800}
+.photos figcaption span{font-size:13px;color:var(--ink-2)}
+.ic-badge{width:44px;height:44px;border-radius:12px;background:var(--teal-soft);display:grid;place-items:center;margin-bottom:12px}
+.ic-badge svg{width:25px;height:25px;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.choose .ic-badge{margin-bottom:10px}
+.shared .ic-badge{width:36px;height:36px;border-radius:10px;margin-bottom:9px}
+.shared .ic-badge svg{width:20px;height:20px}
+.match-card{display:flex;gap:14px;align-items:center}
+.match-card .mc-text{flex:1;min-width:0}
+.match-card .mc-fig{flex:0 0 auto}
+.match-card .mc-fig svg{display:block}
+
+
+/* ---------- language & style controls ---------- */
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:14px 22px;flex-wrap:wrap;padding:20px 0 0;position:relative;z-index:2}
+.hero-brand{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.18em;color:var(--accent-pale);font-weight:600}
+.hero-controls{display:flex;gap:12px 22px;flex-wrap:wrap;align-items:center}
+.ctl{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ctl-label{font-size:12.5px;font-weight:700;color:var(--on-dark-3);letter-spacing:.08em}
+.lang-seg{display:inline-flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:3px;gap:3px}
+.lang-seg button{border:0;background:transparent;color:var(--on-dark-2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px;min-height:34px}
+.lang-seg button[aria-pressed="true"]{background:#fff;color:var(--navy)}
+.theme-pills{display:flex;gap:6px;flex-wrap:wrap}
+.theme-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);
+  color:var(--on-dark-2);border-radius:999px;padding:5px 13px 5px 7px;font-size:13px;font-weight:700;min-height:36px}
+.theme-pill:hover{border-color:var(--accent-bright);color:var(--on-dark)}
+.theme-pill[aria-pressed="true"]{background:#fff;color:var(--navy);border-color:#fff}
+.swatch{width:19px;height:19px;border-radius:50%;border:2px solid rgba(255,255,255,.65);flex:0 0 auto}
+.sw-engineering{background:linear-gradient(135deg,#0b2531 52%,#17a2b0 52%)}
+.sw-blueprint{background:linear-gradient(135deg,#0a2440 52%,#4fc3e8 52%)}
+.sw-minimal{background:linear-gradient(135deg,#141414 52%,#ffffff 52%)}
+.sw-copper{background:linear-gradient(135deg,#2e2016 52%,#c47b3a 52%)}
+.nav-controls{margin-left:auto;display:flex;align-items:center;gap:14px;padding-left:14px;flex:0 0 auto}
+.nav .lang-seg{background:var(--surface-2);border-color:var(--line)}
+.nav .lang-seg button{color:var(--ink-2);padding:5px 10px;min-height:32px}
+.nav .lang-seg button[aria-pressed="true"]{background:var(--navy-2);color:#fff}
+.theme-dots{display:flex;gap:6px;align-items:center}
+.theme-dot{width:25px;height:25px;border-radius:50%;border:2px solid var(--line-strong);padding:0}
+.theme-dot[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--teal)}
+
+/* ---------- theme: blueprint ---------- */
+:root[data-theme="blueprint"]{color-scheme:dark;
+  --bg:#0a2440; --surface:#0e2f52; --surface-2:#123a63; --ink:#eaf4ff; --ink-2:#b8d2ea; --ink-3:#84a8c8;
+  --line:#24507e; --line-strong:#35679c;
+  --navy:#071c33; --navy-2:#0b2c4f; --navy-3:#10406e; --teal:#4fc3e8; --teal-bright:#7fd4f2; --teal-soft:#123a5e;
+  --amber:#f2b04e; --amber-soft:#33300f; --good:#5fd68f; --bad:#ff9a8a;
+  --accent-bright:#7fd4f2; --accent-pale:#a8ddf5; --on-dark:#eaf4ff; --on-dark-2:#b8d2ea; --on-dark-3:#84a8c8; --diagram-line:#cfe6f7;
+  --shadow:0 18px 44px rgba(0,0,0,.45); --shadow-sm:0 4px 16px rgba(0,0,0,.35); --radius:10px}
+:root[data-theme="blueprint"] body{background-image:linear-gradient(rgba(127,212,242,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(127,212,242,.07) 1px,transparent 1px);background-size:28px 28px}
+:root[data-theme="blueprint"] h1,:root[data-theme="blueprint"] h2,:root[data-theme="blueprint"] h3{font-family:"IBM Plex Mono","Noto Sans SC","Noto Sans TC",monospace}
+:root[data-theme="blueprint"] .card,:root[data-theme="blueprint"] .step,:root[data-theme="blueprint"] .choose,:root[data-theme="blueprint"] details{border-style:dashed}
+:root[data-theme="blueprint"] .photos img{filter:saturate(.72) contrast(1.05)}
+:root[data-theme="blueprint"] thead th{text-transform:uppercase}
+
+/* ---------- theme: minimal ---------- */
+:root[data-theme="minimal"]{color-scheme:light;
+  --bg:#fafafa; --surface:#ffffff; --surface-2:#f4f4f4; --ink:#141414; --ink-2:#555555; --ink-3:#8a8a8a;
+  --line:#e3e3e3; --line-strong:#c9c9c9;
+  --navy:#141414; --navy-2:#1f1f1f; --navy-3:#2b2b2b; --teal:#141414; --teal-bright:#3a3a3a; --teal-soft:#f0f0f0;
+  --amber:#9a6a00; --amber-soft:#fbf3df; --good:#177a4c; --bad:#b3382e;
+  --accent-bright:#ffffff; --accent-pale:#c8c8c8; --on-dark:#ffffff; --on-dark-2:#d4d4d4; --on-dark-3:#a3a3a3; --diagram-line:#e5e5e5;
+  --shadow:none; --shadow-sm:none; --radius:6px}
+:root[data-theme="minimal"] .btn,:root[data-theme="minimal"] .chip,:root[data-theme="minimal"] .tab,
+:root[data-theme="minimal"] .seg,:root[data-theme="minimal"] .seg button,:root[data-theme="minimal"] .sink,
+:root[data-theme="minimal"] .match-card,:root[data-theme="minimal"] details,:root[data-theme="minimal"] .shared div,
+:root[data-theme="minimal"] .hero-diagram,:root[data-theme="minimal"] .hero-facts span,:root[data-theme="minimal"] .ic-badge,
+:root[data-theme="minimal"] .dim input,:root[data-theme="minimal"] .add-sink{border-radius:6px}
+:root[data-theme="minimal"] .hero .kicker{border-radius:6px}
+:root[data-theme="minimal"] .match-card .tag{background:rgba(255,255,255,.16)}
+:root[data-theme="minimal"] .photos img{filter:grayscale(.55)}
+
+/* ---------- theme: copper ---------- */
+:root[data-theme="copper"]{color-scheme:light;
+  --bg:#f5efe7; --surface:#fffcf7; --surface-2:#f3eadd; --ink:#2e2118; --ink-2:#6d5847; --ink-3:#9a8271;
+  --line:#e4d5c3; --line-strong:#cdb096;
+  --navy:#2e2016; --navy-2:#45301e; --navy-3:#5d4028; --teal:#a85f24; --teal-bright:#c47b3a; --teal-soft:#f6e8d8;
+  --amber:#a8740a; --amber-soft:#fbf0d7; --good:#3f7a4e; --bad:#b03a2e;
+  --accent-bright:#eebd8a; --accent-pale:#e8cf9f; --on-dark:#f7ecdd; --on-dark-2:#dcc3a6; --on-dark-3:#b99c7e; --diagram-line:#e8d5bd;
+  --shadow:0 18px 44px rgba(80,50,20,.14),0 2px 8px rgba(80,50,20,.07); --shadow-sm:0 4px 16px rgba(80,50,20,.09); --radius:20px}
+:root[data-theme="copper"] h1,:root[data-theme="copper"] h2,:root[data-theme="copper"] .install-body h3,:root[data-theme="copper"] footer h4{font-family:"Noto Serif SC","Noto Serif TC",Georgia,serif}
+:root[data-theme="copper"] .btn,:root[data-theme="copper"] .tab{border-radius:999px}
+:root[data-theme="copper"] .match-card .tag{background:rgba(238,189,138,.2)}
+:root[data-theme="copper"] .photos img{filter:sepia(.18) saturate(1.05)}
+
+/* ---------- responsive ---------- */
+@media (max-width:920px){
+  .hero-inner{grid-template-columns:1fr;gap:26px;padding:26px 0 34px}
+  .calc-grid{grid-template-columns:1fr}
+  .result{position:static;order:-1}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .choose-grid{grid-template-columns:1fr}
+  .photos{grid-template-columns:1fr}
+  .photos img{aspect-ratio:16/9}
+  .install-grid{grid-template-columns:1fr}
+  .install-fig{border-right:0;border-bottom:1px solid var(--line)}
+  .shared{grid-template-columns:repeat(2,1fr)}
+  footer .cols{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .sec{padding-top:38px}
+  .card-pad{padding:18px}
+  .dim-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nav-inner{flex-wrap:wrap;overflow:visible}
+  .nav a{flex:1 1 20%;justify-content:center;padding:8px 4px;font-size:13.5px;white-space:nowrap}
+  .nav a .no{display:none}
+  .nav-controls{margin-left:0;padding-left:4px}
+  .nav .theme-dots{display:none}
+  .hero-top{padding-top:16px}
+  .hero-controls{gap:10px 16px}
+  .toolbar .group{max-width:100%}
+  .seg button{padding:8px 12px}
+  .steps{grid-template-columns:1fr}
+  .shared{grid-template-columns:1fr}
+  .result{padding:20px}
+  .match-card .mc-fig svg{width:92px;height:auto}
+  /* table -> stacked rows */
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tbody tr{padding:14px 16px;border-bottom:1px solid var(--line)}
+  tbody td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:18px;text-align:right}
+  tbody td::before{content:attr(data-label);color:var(--ink-3);font-size:12.5px;font-weight:700;text-align:left}
+  td.model{font-size:16px;padding-bottom:7px}
+  td.model::before{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap hero-top">
+    <span class="hero-brand">ENDURA GREASE INTERCEPTORS</span>
+    <div class="hero-controls">
+      <div class="ctl">
+        <span class="ctl-label">语言</span>
+        <div class="lang-seg" role="group" aria-label="语言">
+          <button type="button" data-lang="zh" aria-pressed="true">简体</button>
+          <button type="button" data-lang="hant" aria-pressed="false">繁體</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-label">风格</span>
+        <div class="theme-pills" role="group" aria-label="界面风格">
+          <button type="button" class="theme-pill" data-theme-btn="engineering" aria-pressed="true"><span class="swatch sw-engineering"></span>工程蓝</button>
+          <button type="button" class="theme-pill" data-theme-btn="blueprint" aria-pressed="false"><span class="swatch sw-blueprint"></span>蓝图</button>
+          <button type="button" class="theme-pill" data-theme-btn="minimal" aria-pressed="false"><span class="swatch sw-minimal"></span>极简</button>
+          <button type="button" class="theme-pill" data-theme-btn="copper" aria-pressed="false"><span class="swatch sw-copper"></span>暖铜</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap hero-inner">
+    <div>
+      <span class="kicker">商用厨房 · 排水选型工具</span>
+      <h1>隔油器选型计算器<br><span class="accent">从水槽尺寸到型号，一步算清</span></h1>
+      <p class="lead">量出水槽的长、宽、水深，页面按 75% 工作容积换算排水流量（GPM），再匹配最小够用的 Canplas Endura 铭牌规格与具体型号——不用在长文里翻公式。</p>
+      <div class="hero-facts">
+        <span>规格范围 <b>7–150 GPM</b></span>
+        <span>型号库 <b>15 款</b></span>
+        <span>多水槽 <b>合并计算</b></span>
+        <span>排水时间 <b>1 / 2 分钟</b></span>
+      </div>
+    </div>
+    <figure class="hero-diagram" style="margin:0">
+      <svg viewBox="0 0 420 210" role="img" aria-label="水槽经流量控制装置接入隔油器、再排入下水道的示意图">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" style="fill:var(--accent-bright)"/>
+          </marker>
+        </defs>
+        <!-- sink -->
+        <path d="M28 34 h104 l-12 40 a8 8 0 0 1 -8 6 H48 a8 8 0 0 1 -8 -6 z" fill="none" style="stroke:var(--diagram-line)" stroke-width="2.5"/>
+        <path d="M36 50 h88" style="stroke:var(--accent-bright)" stroke-width="2" stroke-dasharray="5 4"/>
+        <path d="M80 80 v26" style="stroke:var(--diagram-line)" stroke-width="2.5"/>
+        <text x="80" y="24" text-anchor="middle" style="fill:var(--diagram-line)" font-size="13" font-weight="700">水槽</text>
+        <!-- flow control -->
+        <rect x="58" y="106" width="44" height="26" rx="6" fill="none" style="stroke:var(--accent-bright)" stroke-width="2.5"/>
+        <text x="80" y="150" text-anchor="middle" style="fill:var(--on-dark-3)" font-size="12">流量控制</text>
+        <path d="M102 119 h44" style="stroke:var(--accent-bright)" stroke-width="2.5" marker-end="url(#arr)"/>
+        <!-- interceptor -->
+        <rect x="150" y="86" width="140" height="86" rx="10" fill="rgba(23,162,176,.14)" style="stroke:var(--diagram-line)" stroke-width="2.5"/>
+        <rect x="150" y="86" width="140" height="14" rx="7" fill="none" style="stroke:var(--diagram-line)" stroke-width="2"/>
+        <path d="M158 122 h124" style="stroke:var(--amber)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M196 100 v52 M244 100 v52" style="stroke:var(--on-dark-3)" stroke-width="2.5"/>
+        <text x="220" y="78" text-anchor="middle" style="fill:var(--diagram-line)" font-size="13" font-weight="700">隔油器</text>
+        <text x="220" y="192" text-anchor="middle" style="fill:var(--on-dark-3)" font-size="12">油脂上浮 · 挡板分离</text>
+        <text x="162" y="118" style="fill:var(--accent-pale)" font-size="11" font-weight="700">IN</text>
+        <text x="256" y="118" style="fill:var(--accent-pale)" font-size="11" font-weight="700">OUT</text>
+        <!-- outlet -->
+        <path d="M290 119 h52" style="stroke:var(--accent-bright)" stroke-width="2.5" marker-end="url(#arr)"/>
+        <path d="M342 92 v54 M330 104 h24 M330 122 h24 M330 140 h24" style="stroke:var(--diagram-line)" stroke-width="2.5" fill="none"/>
+        <text x="368" y="124" style="fill:var(--diagram-line)" font-size="13" font-weight="700">排水</text>
+        <text x="368" y="142" style="fill:var(--on-dark-3)" font-size="12">通气管</text>
+      </svg>
+      <figcaption>水槽 → 流量控制 → 隔油器（IN/OUT 不可装反）→ 通气排水</figcaption>
+    </figure>
+  </div>
+</header>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" aria-label="页面导航">
+  <div class="wrap nav-inner">
+    <a data-en="Calculator" data-zh="计算器" data-hant="計算器" data-fr="Calculateur" href="#calc"><span class="no">01</span>计算器</a>
+    <a data-en="Method" data-zh="计算方法" data-hant="計算方法" data-fr="Méthode" href="#method"><span class="no">02</span>计算方法</a>
+    <a data-en="Choosing" data-zh="同规格怎么选" data-hant="同規格怎麼選" data-fr="Choix du modèle" href="#choose"><span class="no">03</span>同规格怎么选</a>
+    <a data-en="Models" data-zh="型号库" data-hant="型號庫" data-fr="Modèles" href="#models"><span class="no">04</span>型号库</a>
+    <a data-en="Install" data-zh="安装方式" data-hant="安裝方式" data-fr="Installation" href="#install"><span class="no">05</span>安装方式</a>
+    <a data-en="FAQ" data-zh="常见问题" data-hant="常見問題" data-fr="FAQ" href="#faq"><span class="no">06</span>常见问题</a>
+    <div class="nav-controls">
+      <div class="theme-dots" role="group" aria-label="界面风格">
+        <button type="button" class="theme-dot sw-engineering" data-theme-btn="engineering" aria-pressed="true" aria-label="界面风格：工程蓝" title="工程蓝"></button>
+        <button type="button" class="theme-dot sw-blueprint" data-theme-btn="blueprint" aria-pressed="false" aria-label="界面风格：蓝图" title="蓝图"></button>
+        <button type="button" class="theme-dot sw-minimal" data-theme-btn="minimal" aria-pressed="false" aria-label="界面风格：极简" title="极简"></button>
+        <button type="button" class="theme-dot sw-copper" data-theme-btn="copper" aria-pressed="false" aria-label="界面风格：暖铜" title="暖铜"></button>
+      </div>
+      <div class="lang-seg" role="group" aria-label="语言">
+        <button type="button" data-lang="zh" aria-pressed="true">简体</button>
+        <button type="button" data-lang="hant" aria-pressed="false">繁體</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ 01 CALCULATOR ============ -->
+<section class="sec" id="calc">
+  <div class="sec-head">
+    <span class="no">01</span>
+    <div>
+      <h2>选型计算器</h2>
+      <p>已载入一组示例（后厨双槽 + 前台单槽），直接改数字即可。多个水槽共用一台隔油器时，逐个添加，流量自动合并。</p>
+    </div>
+  </div>
+
+  <div class="calc-grid">
+    <!-- inputs -->
+    <div class="card card-pad">
+      <div class="toolbar">
+        <div class="group">
+          <div>
+            <span class="field-label" id="drainLabel">排水时间（按当地规范选）</span>
+            <div class="seg" role="group" aria-labelledby="drainLabel">
+              <button type="button" id="drain2" aria-pressed="true">2 分钟</button>
+              <button type="button" id="drain1" aria-pressed="false">1 分钟</button>
+            </div>
+          </div>
+          <div>
+            <span class="field-label" id="unitLabel">尺寸单位</span>
+            <div class="seg" role="group" aria-labelledby="unitLabel">
+              <button type="button" id="unitIn" aria-pressed="true">英寸 in</button>
+              <button type="button" id="unitCm" aria-pressed="false">厘米 cm</button>
+            </div>
+          </div>
+        </div>
+        <div class="group">
+          <button type="button" class="btn" id="loadExample">载入示例</button>
+          <button type="button" class="btn ghost" id="resetBtn">清空重填</button>
+        </div>
+      </div>
+
+      <div id="sinkList"></div>
+      <button type="button" class="add-sink" id="addSink">＋ 添加一个共用此隔油器的水槽</button>
+      <p class="toolbar-note" style="margin:14px 0 0">水深填<strong>可用水深</strong>（水面到槽底），不是水槽外高。结果随输入实时更新。</p>
+    </div>
+
+    <!-- result -->
+    <aside class="result" aria-live="polite">
+      <div class="r-label">计算流量 → 选用铭牌规格</div>
+      <div class="result-main">
+        <span class="big" id="rGpm">–</span><span class="unit">GPM</span>
+        <span class="arrow">→</span>
+        <span class="sel" id="rSel">–</span><span class="unit">GPM</span>
+      </div>
+      <p class="result-sub" id="rSub">输入水槽尺寸后，这里给出选型结论。</p>
+
+      <div class="scale" aria-hidden="true">
+        <div class="scale-track"><div class="scale-fill" id="scaleFill" style="width:0%"></div><div class="scale-marker" id="scaleMarker" style="left:0%"></div></div>
+        <div class="scale-ticks" id="scaleTicks"></div>
+      </div>
+
+      <div class="breakdown">
+        <div><span>水槽总体积</span><b id="bCubic">–</b></div>
+        <div><span>满槽容积（美制加仑）</span><b id="bGal">–</b></div>
+        <div><span>75% 工作容积</span><b id="bFill">–</b></div>
+        <div><span>排水时间</span><b id="bDrain">2 分钟</b></div>
+        <div><span>规格余量</span><b id="bMargin">–</b></div>
+      </div>
+
+      <div id="rWarn"></div>
+      <div class="match-title">匹配型号（同规格并列比较）</div>
+      <div class="match" id="rMatch"></div>
+
+      <div class="result-actions">
+        <button type="button" class="btn" id="copyBtn">复制选型结论</button>
+        <span class="copy-ok" id="copyOk" hidden>已复制 ✓</span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="photos">
+    <figure>
+      <img src="assets/commercial-sink.webp" alt="商用厨房不锈钢三槽水槽" loading="lazy">
+      <figcaption><b>量的是水槽</b><span>逐格量长、宽与可用水深，多格乘格数——这是选型的起点。</span></figcaption>
+    </figure>
+    <figure>
+      <img src="assets/under-sink-interceptor.jpg" alt="不锈钢隔油器安装在商用厨房水槽下方" loading="lazy">
+      <figcaption><b>装在槽下</b><span>就近接入排水，盖上留足抽挡板的检修净高。</span></figcaption>
+    </figure>
+    <figure>
+      <img class="contain" src="assets/endura-unit.webp" alt="Canplas Endura 隔油器本体与流量控制件" loading="lazy">
+      <figcaption><b>Endura 本体 + 流量控制</b><span>灰色聚丙烯箱体，左下为随附流量控制件，安装时必装。</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 02 METHOD ============ -->
+<section class="sec" id="method">
+  <div class="sec-head">
+    <span class="no">02</span>
+    <div>
+      <h2>计算方法</h2>
+      <p>美国商用厨房通用的水槽容积法（CSA B481 亦有记载）：把水槽容积换算成排水流量，再向上匹配铭牌规格。最终以当地主管部门要求为准。</p>
+    </div>
+  </div>
+
+  <div class="steps">
+    <article class="step">
+      <span class="ic-badge"><svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21l-4-4z"/><path d="m8 16 1.5 1.5M11 13l1.5 1.5M14 10l1.5 1.5"/></svg></span><span class="n">STEP 1</span><h3>量水槽</h3>
+      <p>逐槽量长、宽、可用水深；多格水槽乘以格数，或逐格相加。</p>
+      <div class="f">体积 = 长 × 宽 × 水深 × 格数</div>
+    </article>
+    <article class="step">
+      <span class="ic-badge"><svg viewBox="0 0 24 24"><path d="M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 1 1-12 0C6 10.6 8.5 7.2 12 3z"/></svg></span><span class="n">STEP 2</span><h3>换算加仑</h3>
+      <p>231 立方英寸 = 1 美制加仑（不是英制加仑）。</p>
+      <div class="f">加仑 = 立方英寸 ÷ 231</div>
+    </article>
+    <article class="step">
+      <span class="ic-badge"><svg viewBox="0 0 24 24"><path d="M4 20V9M4 20h16"/><path d="M7 16v-3M11 16V9M15 16v-5M19 16V6"/></svg></span><span class="n">STEP 3</span><h3>取 75% 工作容积</h3>
+      <p>按 75% 充盈计算实际排水量，这是中间量，不是隔油器大小。</p>
+      <div class="f">工作容积 = 加仑 × 0.75</div>
+    </article>
+    <article class="step">
+      <span class="ic-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2.5h6"/></svg></span><span class="n">STEP 4</span><h3>除以排水时间</h3>
+      <p>默认 2 分钟，部分地区用 1 分钟（流量翻倍）。多槽先合并未四舍五入的流量。</p>
+      <div class="f">GPM = 工作容积 ÷ 分钟</div>
+    </article>
+  </div>
+
+  <div class="formula-bar">
+    <span class="eq">选用规格 = 最小 ≥ 计算流量的铭牌 GPM <b>（13 → 15，恰好 15 仍选 15）</b></span>
+    <p>铭牌 GPM 是额定流量（加仑/分钟），不是箱体容积，两者不要混淆。</p>
+  </div>
+
+  <div class="callout">
+    <span class="ic">!</span>
+    <p><b>示例验算：</b>后厨双槽 13.75 × 16.5 × 7 × 2 ≈ 5.2 GPM；前台单槽 21 × 14 × 8.75 ≈ 4.2 GPM。合并约 9.3 GPM → 选 <span class="mono">10 GPM（3910A02）</span>。若当地按 1 分钟排水，合并约 18.7 GPM → 选 20 GPM。排水时间选错，规格差一档——务必先确认当地规范。</p>
+  </div>
+</section>
+
+<!-- ============ 03 CHOOSE ============ -->
+<section class="sec" id="choose">
+  <div class="sec-head">
+    <span class="no">03</span>
+    <div>
+      <h2>同规格有多个型号，怎么选</h2>
+      <p>先定铭牌 GPM，再在同规格里比箱体尺寸、接口高度（D 值：箱底到进/出口中心）和管径。现场尺寸没量之前，不要断定唯一型号。</p>
+    </div>
+  </div>
+
+  <div class="choose-grid">
+    <article class="choose">
+      <span class="ic-badge"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="8" height="10" rx="1.5"/><rect x="13" y="7" width="8" height="10" rx="1.5" stroke-dasharray="3 2.5"/></svg></span><div class="gpm">15 GPM</div>
+      <h3>紧凑款 vs 长箱款</h3>
+      <p>两者宽、高、D 值、管径全同，差别只在长度：</p>
+      <ul>
+        <li><span class="mono">3915A02C</span> 长 14.5 in — 空间紧选它</li>
+        <li><span class="mono">3915A02</span> 长 23.6 in — 长箱款</li>
+      </ul>
+    </article>
+    <article class="choose">
+      <span class="ic-badge"><svg viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="6" rx="1.5"/><path d="M12 4v5M9.5 6.5 12 9l2.5-2.5"/></svg></span><div class="gpm">25 GPM</div>
+      <h3>矮型款 vs 标准款</h3>
+      <p>层高或现有管道偏低时，矮型款是关键：</p>
+      <ul>
+        <li><span class="mono">3925A02LO</span> 高 11 in、D 7 in — 矮型</li>
+        <li><span class="mono">3925XTA02 / 03</span> 高 16.5 in — 标准，2 / 3 in 管</li>
+      </ul>
+    </article>
+    <article class="choose">
+      <span class="ic-badge"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.5"/><circle cx="8" cy="12" r="1.6"/><circle cx="17.5" cy="12" r="3.2"/><circle cx="17.5" cy="12" r="1.1"/></svg></span><div class="gpm">35 / 50 GPM</div>
+      <h3>只差管径</h3>
+      <p>同规格箱体尺寸相同，按现有管道选接口：</p>
+      <ul>
+        <li><span class="mono">…A03</span> 系列 — 3 in 接口</li>
+        <li><span class="mono">…A04</span> 系列 — 4 in 接口</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 04 MODELS ============ -->
+<section class="sec" id="models">
+  <div class="sec-head">
+    <span class="no">04</span>
+    <div>
+      <h2>Canplas Endura 型号库</h2>
+      <p>点规格筛选；计算器选中的规格会在表中高亮。尺寸单位英寸，A / B / E 为长 / 宽 / 高，D 为箱底到进出水口中心高。</p>
+    </div>
+  </div>
+
+  <div class="filters" id="filters" role="group" aria-label="按 GPM 筛选型号"></div>
+
+  <div class="card table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>型号</th><th class="num">铭牌 GPM</th><th class="num">长 A</th><th class="num">宽 B</th>
+          <th class="num">高 E</th><th class="num">D 值</th><th class="num">接口</th><th>备注</th>
+        </tr>
+      </thead>
+      <tbody id="modelBody"></tbody>
+    </table>
+    <div class="table-note">注：7 / 10 / 紧凑 15 GPM 的 A（14.5）小于 B（17.5），这是厂家图纸标注方式，不是笔误。75–150 GPM 为 XL 系列，同尺寸不同盖板承重等级。数据整理自 Canplas 官方产品页与送审资料。</div>
+  </div>
+</section>
+
+<!-- ============ 05 INSTALL ============ -->
+<section class="sec" id="install">
+  <div class="sec-head">
+    <span class="no">05</span>
+    <div>
+      <h2>安装方式</h2>
+      <p>五种典型做法，摘要自 Canplas Endura 安装/使用/保养手册。选哪种取决于现场标高与检修空间，当地规范优先。</p>
+    </div>
+  </div>
+
+  <div class="tabs" id="installTabs" role="tablist" aria-label="安装方式"></div>
+
+  <div class="card install-grid">
+    <div class="install-fig">
+      <svg viewBox="0 0 360 240" role="img" aria-label="隔油器安装剖面示意图" id="installSvg"></svg>
+    </div>
+    <div class="install-body">
+      <h3 id="instTitle"></h3>
+      <p class="when" id="instWhen"></p>
+      <ol id="instSteps"></ol>
+    </div>
+  </div>
+
+  <div class="shared">
+    <div><span class="ic-badge"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg></span><b>就近安装</b>尽量靠近所服务的洁具，水平管段不超过 25 ft（约 8 m），排水坡度 ≥ 1/4 in/ft。</div>
+    <div><span class="ic-badge"><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/></svg></span><b>流量控制必装</b>装在最后一个洁具之后、最低洁具下方附近；多槽共用只装一个，进气口保持敞开。</div>
+    <div><span class="ic-badge"><svg viewBox="0 0 24 24"><path d="M8 21V6a3 3 0 0 1 3-3h5M8 21h8M13 8h3"/></svg></span><b>通气与清扫口</b>排水须通气防虹吸，多数规范要求上下游各一根通气管；清扫口按当地要求设置。</div>
+    <div><span class="ic-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span><b>禁止试压</b>隔油器本体不得做压力测试；管路试压时先把它隔离。日常清理使底部沉渣不超过 1 in。</div>
+  </div>
+</section>
+
+<!-- ============ 06 FAQ ============ -->
+<section class="sec" id="faq">
+  <div class="sec-head">
+    <span class="no">06</span>
+    <div>
+      <h2>常见问题</h2>
+      <p>选型、采购与维护里最容易踩的坑。</p>
+    </div>
+  </div>
+
+  <div class="faq">
+    <details>
+      <summary>铭牌 GPM 和箱体容积是一回事吗？</summary>
+      <div class="a"><p>不是。铭牌 GPM 是额定<strong>流量</strong>（美制加仑/分钟），例如 15 GPM 表示每分钟可接收 15 加仑排水；箱体液体容积是另一个数字。选型只看流量规格。</p></div>
+    </details>
+    <details>
+      <summary>排水时间选 1 分钟还是 2 分钟？</summary>
+      <div class="a"><p>按当地给排水主管部门的要求。本页默认 2 分钟，部分地区用 1 分钟——同样水槽，1 分钟算出的流量是 2 分钟的两倍，规格可能差一到两档。购买前先确认。</p></div>
+    </details>
+    <details>
+      <summary>多个水槽共用一台，怎么算？</summary>
+      <div class="a"><p>每个水槽分别算流量，把<strong>未四舍五入</strong>的 GPM 相加，再向上匹配铭牌规格。只按单个水槽选型会偏小。</p></div>
+    </details>
+    <details>
+      <summary>洗碗机、食物粉碎机能接进来吗？</summary>
+      <div class="a"><p>洗碗机在当地规范允许时可接，但工业洗涤剂会影响分离效果，厂家建议每台商用洗碗机单独配一台。食物粉碎机排入时强烈建议加固体拦截器（3911A02 / 3911A02-5）；不加的话，粉碎机排水应绕过隔油器。</p></div>
+    </details>
+    <details>
+      <summary>盖子上方要留多少检修空间？</summary>
+      <div class="a"><p>要能抽出内部挡板：7–35 GPM 至少留 15 in，25 GPM 矮型款 6 in，50 GPM 需 21 in。槽下空间不够时，改半埋式而不是硬塞。7 / 10 GPM 紧凑款无延长套件；15–50 GPM 延长件最高可抬升 18 in，XL 系列最高 72 in。</p></div>
+    </details>
+    <details>
+      <summary>购买时要注意什么？</summary>
+      <div class="a">
+        <p>按「铭牌 GPM + 箱体尺寸 + 接口管径」三项核对具体型号，不要只看商品标题——市面上有标题写某型号、图片却是另一尺寸的 listing。hub / spigot / 螺纹是接口形式变体，管径相同。</p>
+        <p>价格随渠道波动，下单前以商家页面为准；XL（75–150 GPM）通常需向经销商询价。本页不销售产品。</p>
+      </div>
+    </details>
+    <details>
+      <summary>这页适用于哪些地区？</summary>
+      <div class="a"><p>方法与单位（英寸、美制加仑、GPM）面向美国商用厨房；加拿大在当地主管部门接受此方法时可同样使用。无论何地，最终规格与安装方式以当地规范和审批为准。本页为独立参考页，非 Canplas 或 CSA 官方页面。</p></div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <h4>关于本页</h4>
+      <p>独立参考工具：按水槽容积法计算排水流量，匹配 Canplas Endura 铭牌规格。型号与尺寸整理自厂家公开资料，安装要点摘要自厂家手册；不构成工程设计或规范审批，施工前请与当地主管部门及持证水暖工确认。</p>
+    </div>
+    <div>
+      <h4>官方资料</h4>
+      <ul>
+        <li><a href="https://canplas.com/product-category/endura/grease-interceptors/" target="_blank" rel="noopener">Canplas Endura 产品页</a></li>
+        <li><a href="https://canplas.com/wp-content/uploads/2024/02/installation-guide-en-fr-endura-grease-interceptor.pdf" target="_blank" rel="noopener">Endura 安装 / 使用 / 保养手册 (PDF)</a></li>
+        <li><a href="https://canplas.com/wp-content/uploads/2024/02/brochure-en-endura-XL.pdf" target="_blank" rel="noopener">Endura XL 产品资料 (PDF)</a></li>
+        <li><a href="https://grease-interceptor.pages.dev/" target="_blank" rel="noopener">原站（英文完整版）</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var RATINGS=[7,10,15,20,25,35,50,75,100,150];
+var MODELS=[
+ {model:"3907A02",gpm:7,a:14.5,b:17.5,e:16.3,d:12.8,conn:"2 in",note:"紧凑款"},
+ {model:"3910A02",gpm:10,a:14.5,b:17.5,e:16.3,d:12.8,conn:"2 in",note:"紧凑款"},
+ {model:"3915A02C",gpm:15,a:14.5,b:17.5,e:16.3,d:12.8,conn:"2 in",note:"紧凑款"},
+ {model:"3915A02",gpm:15,a:23.6,b:17.5,e:16.3,d:12.8,conn:"2 in",note:"长箱款"},
+ {model:"3920A02",gpm:20,a:23.6,b:17.5,e:16.3,d:12.8,conn:"2 in",note:"—"},
+ {model:"3925A02LO",gpm:25,a:31,b:23.5,e:11,d:7,conn:"2 in",note:"矮型款"},
+ {model:"3925XTA02",gpm:25,a:31.25,b:18.5,e:16.5,d:12.5,conn:"2 in",note:"标准款"},
+ {model:"3925XTA03",gpm:25,a:31.25,b:18.5,e:16.5,d:12,conn:"3 in",note:"标准款"},
+ {model:"3935A03",gpm:35,a:31,b:23.5,e:17.5,d:12.5,conn:"3 in",note:"—"},
+ {model:"3935A04",gpm:35,a:31,b:23.5,e:17.5,d:12.5,conn:"4 in",note:"—"},
+ {model:"3950A03",gpm:50,a:31,b:23.5,e:23.5,d:18.5,conn:"3 in",note:"—"},
+ {model:"3950A04",gpm:50,a:31,b:23.5,e:23.5,d:18.5,conn:"4 in",note:"—"},
+ {model:"4075A04 / M / C",gpm:75,a:59,b:32,e:43,d:29,conn:"4 in",note:"XL · 盖板等级不同"},
+ {model:"40100A04 / M",gpm:100,a:78,b:32,e:48.5,d:34.5,conn:"4 in",note:"XL · 盖板等级不同"},
+ {model:"40150A04 / M",gpm:150,a:78,b:32,e:48.5,d:34.5,conn:"4 in",note:"XL · 盖板等级不同"}
+];
+var EXAMPLE=[
+ {name:"后厨双槽水槽",nameEn:"Back-of-house double sink",nameHant:"後廚雙槽水槽",nameFr:"Évier double (arrière-cuisine)",l:13.75,w:16.5,h:7,c:2},
+ {name:"前台单槽水槽",nameEn:"Front single sink",nameHant:"前台單槽水槽",nameFr:"Évier simple (avant)",l:21,w:14,h:8.75,c:1}
+];
+function exampleSinks(){
+  return EXAMPLE.map(function(x){return{name:t(x.name,x.nameEn,x.nameHant,x.nameFr),l:x.l,w:x.w,h:x.h,c:x.c}});
+}
+var state={drain:2,unit:"in",filter:"all",selected:null,calcGpm:null,lang:"zh",theme:"engineering",installIdx:0};
+var sinks=[];
+
+/* ---------- i18n (zh / en) ---------- */
+var EN_TEXT={"语言":"Language","风格":"Style","界面风格":"Interface style","工程蓝":"Engineering","蓝图":"Blueprint","极简":"Minimal","暖铜":"Copper","界面风格：工程蓝":"Interface style: Engineering","界面风格：蓝图":"Interface style: Blueprint","界面风格：极简":"Interface style: Minimal","界面风格：暖铜":"Interface style: Copper","隔油器选型计算器":"Grease Interceptor Calculator","商用厨房 · 排水选型工具":"Commercial kitchen · drainage sizing tool","从水槽尺寸到型号，一步算清":"From sink size to model, in one step","量出水槽的长、宽、水深，页面按 75% 工作容积换算排水流量（GPM），再匹配最小够用的 Canplas Endura 铭牌规格与具体型号——不用在长文里翻公式。":"Measure the sink's length, width and water depth. The page converts them to a drain flow (GPM) at 75% working volume, then matches the smallest Canplas Endura nameplate size and model that covers it — no digging through long articles for the formula.","规格范围":"Size range","型号库":"Models","15 款":"15 models","多水槽":"Multiple sinks","合并计算":"Combined flow","排水时间":"Drain time","1 / 2 分钟":"1 / 2 min","水槽经流量控制装置接入隔油器、再排入下水道的示意图":"Diagram of a sink draining through a flow control into a grease interceptor and on to the sewer","水槽":"Sink","流量控制":"Flow control","隔油器":"Grease interceptor","油脂上浮 · 挡板分离":"Grease rises · baffles separate","排水":"Drain","通气管":"Vent","水槽 → 流量控制 → 隔油器（IN/OUT 不可装反）→ 通气排水":"Sink → flow control → interceptor (IN/OUT must not be reversed) → vented drain","页面导航":"Page navigation","选型计算器":"Sizing calculator","已载入一组示例（后厨双槽 + 前台单槽），直接改数字即可。多个水槽共用一台隔油器时，逐个添加，流量自动合并。":"An example is loaded (back-of-house double sink + front single sink) — just edit the numbers. When several sinks share one interceptor, add each one and their flows are combined automatically.","排水时间（按当地规范选）":"Drain time (per local code)","2 分钟":"2 min","1 分钟":"1 min","尺寸单位":"Dimension unit","英寸 in":"Inches (in)","厘米 cm":"Centimeters (cm)","载入示例":"Load example","清空重填":"Clear all","＋ 添加一个共用此隔油器的水槽":"＋ Add a sink sharing this interceptor","水深填":"For depth, enter the ","可用水深":"usable water depth","（水面到槽底），不是水槽外高。结果随输入实时更新。":" (water surface to sink bottom), not the sink's outside height. Results update as you type.","计算流量 → 选用铭牌规格":"Calculated flow → selected nameplate size","输入水槽尺寸后，这里给出选型结论。":"Enter sink dimensions and the sizing conclusion appears here.","水槽总体积":"Total sink volume","满槽容积（美制加仑）":"Full volume (US gallons)","75% 工作容积":"75% working volume","规格余量":"Size headroom","匹配型号（同规格并列比较）":"Matching models (same size, side by side)","复制选型结论":"Copy sizing result","已复制 ✓":"Copied ✓","商用厨房不锈钢三槽水槽":"Stainless three-bowl sink in a commercial kitchen","量的是水槽":"Start with the sink","逐格量长、宽与可用水深，多格乘格数——这是选型的起点。":"Measure each bowl's length, width and usable depth, times the number of bowls — sizing starts here.","不锈钢隔油器安装在商用厨房水槽下方":"Stainless grease interceptor installed under a commercial kitchen sink","装在槽下":"Under the sink","就近接入排水，盖上留足抽挡板的检修净高。":"Connect close to the drain, and leave enough clearance above the lid to pull the baffles out.","Canplas Endura 隔油器本体与流量控制件":"Canplas Endura interceptor body with its flow control","Endura 本体 + 流量控制":"Endura body + flow control","灰色聚丙烯箱体，左下为随附流量控制件，安装时必装。":"Gray polypropylene tank; the supplied flow control at lower left must be installed.","计算方法":"How it's calculated","美国商用厨房通用的水槽容积法（CSA B481 亦有记载）：把水槽容积换算成排水流量，再向上匹配铭牌规格。最终以当地主管部门要求为准。":"The sink-volume method standard in US commercial kitchens (also documented in CSA B481): convert sink volume to drain flow, then round up to a nameplate size. Your local authority's requirements govern in the end.","量水槽":"Measure the sink","逐槽量长、宽、可用水深；多格水槽乘以格数，或逐格相加。":"Measure each sink's length, width and usable depth; multiply by the number of bowls, or add bowl by bowl.","体积 = 长 × 宽 × 水深 × 格数":"Volume = L × W × depth × bowls","换算加仑":"Convert to gallons","231 立方英寸 = 1 美制加仑（不是英制加仑）。":"231 cubic inches = 1 US gallon (not an imperial gallon).","加仑 = 立方英寸 ÷ 231":"Gallons = cubic inches ÷ 231","取 75% 工作容积":"Take 75% working volume","按 75% 充盈计算实际排水量，这是中间量，不是隔油器大小。":"Actual drainage is figured at 75% full — an intermediate value, not the interceptor size.","工作容积 = 加仑 × 0.75":"Working volume = gallons × 0.75","除以排水时间":"Divide by drain time","默认 2 分钟，部分地区用 1 分钟（流量翻倍）。多槽先合并未四舍五入的流量。":"2 minutes by default; some areas use 1 minute (double the flow). Combine unrounded flows across sinks first.","GPM = 工作容积 ÷ 分钟":"GPM = working volume ÷ minutes","选用规格 = 最小 ≥ 计算流量的铭牌 GPM":"Selected size = smallest nameplate GPM ≥ calculated flow","（13 → 15，恰好 15 仍选 15）":"(13 → 15; exactly 15 still selects 15)","铭牌 GPM 是额定流量（加仑/分钟），不是箱体容积，两者不要混淆。":"Nameplate GPM is a rated flow (gallons per minute), not tank volume — don't confuse the two.","示例验算：":"Worked example: ","后厨双槽 13.75 × 16.5 × 7 × 2 ≈ 5.2 GPM；前台单槽 21 × 14 × 8.75 ≈ 4.2 GPM。合并约 9.3 GPM → 选":"Back-of-house double sink 13.75 × 16.5 × 7 × 2 ≈ 5.2 GPM; front single sink 21 × 14 × 8.75 ≈ 4.2 GPM. Combined ≈ 9.3 GPM → select ","。若当地按 1 分钟排水，合并约 18.7 GPM → 选 20 GPM。排水时间选错，规格差一档——务必先确认当地规范。":". With 1-minute drainage the combined flow is ≈ 18.7 GPM → select 20 GPM. Get the drain time wrong and you're a size off — confirm your local code first.","同规格有多个型号，怎么选":"Choosing between models of the same size","先定铭牌 GPM，再在同规格里比箱体尺寸、接口高度（D 值：箱底到进/出口中心）和管径。现场尺寸没量之前，不要断定唯一型号。":"Fix the nameplate GPM first, then compare tank dimensions, connection height (the D value: tank bottom to inlet/outlet centerline) and pipe size within that rating. Don't settle on a single model before measuring the site.","紧凑款 vs 长箱款":"Compact vs long-body","两者宽、高、D 值、管径全同，差别只在长度：":"Width, height, D value and pipe size are identical — only the length differs:","长 14.5 in — 空间紧选它":"14.5 in long — pick it when space is tight","长 23.6 in — 长箱款":"23.6 in long — the long-body option","矮型款 vs 标准款":"Low-profile vs standard","层高或现有管道偏低时，矮型款是关键：":"When headroom or existing piping sits low, the low-profile model is the key:","高 11 in、D 7 in — 矮型":"11 in high, D 7 in — low profile","高 16.5 in — 标准，2 / 3 in 管":"16.5 in high — standard, 2 / 3 in pipe","只差管径":"Pipe size is the only difference","同规格箱体尺寸相同，按现有管道选接口：":"Same tank dimensions within the rating — match the connection to your existing piping:","系列 — 3 in 接口":" series — 3 in connection","系列 — 4 in 接口":" series — 4 in connection","Canplas Endura 型号库":"Canplas Endura model library","点规格筛选；计算器选中的规格会在表中高亮。尺寸单位英寸，A / B / E 为长 / 宽 / 高，D 为箱底到进出水口中心高。":"Tap a size to filter; the calculator's selected size is highlighted in the table. Dimensions in inches — A / B / E are length / width / height, D is tank bottom to inlet/outlet centerline.","按 GPM 筛选型号":"Filter models by GPM","型号":"Model","铭牌 GPM":"Nameplate GPM","长 A":"Length A","宽 B":"Width B","高 E":"Height E","D 值":"D value","接口":"Connection","备注":"Notes","注：7 / 10 / 紧凑 15 GPM 的 A（14.5）小于 B（17.5），这是厂家图纸标注方式，不是笔误。75–150 GPM 为 XL 系列，同尺寸不同盖板承重等级。数据整理自 Canplas 官方产品页与送审资料。":"Note: on the 7 / 10 / compact 15 GPM models, A (14.5) is smaller than B (17.5) — that is how the manufacturer's drawings label it, not a typo. The 75–150 GPM units are the XL series, same dimensions with different cover load classes. Data compiled from Canplas product pages and submittal documents.","安装方式":"Installation","五种典型做法，摘要自 Canplas Endura 安装/使用/保养手册。选哪种取决于现场标高与检修空间，当地规范优先。":"Five typical arrangements, summarized from the Canplas Endura installation / use / maintenance manual. The right one depends on site elevations and service access; local code takes precedence.","隔油器安装剖面示意图":"Cross-section diagram of interceptor installation","就近安装":"Install close by","尽量靠近所服务的洁具，水平管段不超过 25 ft（约 8 m），排水坡度 ≥ 1/4 in/ft。":"As close as possible to the fixtures served; horizontal runs no more than 25 ft (about 8 m), drain slope at least 1/4 in/ft.","流量控制必装":"Flow control is mandatory","装在最后一个洁具之后、最低洁具下方附近；多槽共用只装一个，进气口保持敞开。":"After the last fixture, near and below the lowest one; one only for shared sinks, air intake kept open.","通气与清扫口":"Venting and cleanouts","排水须通气防虹吸，多数规范要求上下游各一根通气管；清扫口按当地要求设置。":"The drain must be vented against siphoning — most codes require a vent upstream and downstream; add cleanouts as locally required.","禁止试压":"Never pressure-test","隔油器本体不得做压力测试；管路试压时先把它隔离。日常清理使底部沉渣不超过 1 in。":"The interceptor itself must not be pressure-tested; isolate it when testing piping. Clean regularly so bottom sediment stays under 1 in.","常见问题":"Frequently asked questions","选型、采购与维护里最容易踩的坑。":"The traps that catch people most often in sizing, buying and maintenance.","铭牌 GPM 和箱体容积是一回事吗？":"Is nameplate GPM the same as tank volume?","不是。铭牌 GPM 是额定":"No. Nameplate GPM is a rated ","流量":"flow","（美制加仑/分钟），例如 15 GPM 表示每分钟可接收 15 加仑排水；箱体液体容积是另一个数字。选型只看流量规格。":" (US gallons per minute) — 15 GPM means it can receive 15 gallons per minute. Tank liquid volume is a different number; size by flow rating only.","排水时间选 1 分钟还是 2 分钟？":"Drain time: 1 minute or 2?","按当地给排水主管部门的要求。本页默认 2 分钟，部分地区用 1 分钟——同样水槽，1 分钟算出的流量是 2 分钟的两倍，规格可能差一到两档。购买前先确认。":"Whatever your local plumbing authority requires. This page defaults to 2 minutes; some areas use 1 minute — for the same sink that doubles the calculated flow and can shift the size by one or two steps. Confirm before buying.","多个水槽共用一台，怎么算？":"Several sinks share one unit — how is that calculated?","每个水槽分别算流量，把":"Calculate each sink's flow, add the ","未四舍五入":"unrounded","的 GPM 相加，再向上匹配铭牌规格。只按单个水槽选型会偏小。":" GPM values together, then round up to the next nameplate size. Sizing on a single sink alone undersizes the unit.","洗碗机、食物粉碎机能接进来吗？":"Can a dishwasher or garbage disposal connect to it?","洗碗机在当地规范允许时可接，但工业洗涤剂会影响分离效果，厂家建议每台商用洗碗机单独配一台。食物粉碎机排入时强烈建议加固体拦截器（3911A02 / 3911A02-5）；不加的话，粉碎机排水应绕过隔油器。":"A dishwasher may connect where local code allows, but industrial detergents impair separation, so the manufacturer recommends a dedicated unit per commercial dishwasher. If a garbage disposal drains to it, a solids interceptor (3911A02 / 3911A02-5) is strongly recommended; otherwise route the disposal around the interceptor.","盖子上方要留多少检修空间？":"How much service clearance is needed above the lid?","要能抽出内部挡板：7–35 GPM 至少留 15 in，25 GPM 矮型款 6 in，50 GPM 需 21 in。槽下空间不够时，改半埋式而不是硬塞。7 / 10 GPM 紧凑款无延长套件；15–50 GPM 延长件最高可抬升 18 in，XL 系列最高 72 in。":"Enough to pull the internal baffles out: at least 15 in for 7–35 GPM, 6 in for the 25 GPM low-profile, 21 in for 50 GPM. If under-sink space falls short, go semi-recessed instead of forcing it. No extension kits exist for the 7 / 10 GPM compact models; 15–50 GPM extensions raise up to 18 in, XL up to 72 in.","购买时要注意什么？":"What should I watch for when buying?","按「铭牌 GPM + 箱体尺寸 + 接口管径」三项核对具体型号，不要只看商品标题——市面上有标题写某型号、图片却是另一尺寸的 listing。hub / spigot / 螺纹是接口形式变体，管径相同。":"Verify the exact model against three things — nameplate GPM, tank dimensions and connection size — not just the listing title; some listings name one model while picturing another size. Hub / spigot / threaded are connection-style variants at the same pipe size.","价格随渠道波动，下单前以商家页面为准；XL（75–150 GPM）通常需向经销商询价。本页不销售产品。":"Prices vary by channel, so check the seller's page before ordering; XL units (75–150 GPM) are usually quoted through distributors. This page does not sell products.","这页适用于哪些地区？":"Which regions does this page apply to?","方法与单位（英寸、美制加仑、GPM）面向美国商用厨房；加拿大在当地主管部门接受此方法时可同样使用。无论何地，最终规格与安装方式以当地规范和审批为准。本页为独立参考页，非 Canplas 或 CSA 官方页面。":"The method and units (inches, US gallons, GPM) target US commercial kitchens; it can be used in Canada where the local authority accepts this method. Everywhere, final size and installation are subject to local code and approval. This is an independent reference page, not an official Canplas or CSA page.","关于本页":"About this page","独立参考工具：按水槽容积法计算排水流量，匹配 Canplas Endura 铭牌规格。型号与尺寸整理自厂家公开资料，安装要点摘要自厂家手册；不构成工程设计或规范审批，施工前请与当地主管部门及持证水暖工确认。":"An independent reference tool: it calculates drain flow by the sink-volume method and matches Canplas Endura nameplate sizes. Models and dimensions are compiled from the manufacturer's public documents and installation points summarized from its manual; this is not engineering design or code approval — confirm with your local authority and a licensed plumber before installing.","官方资料":"Official resources","Canplas Endura 产品页":"Canplas Endura product page","Endura 安装 / 使用 / 保养手册 (PDF)":"Endura installation / use / maintenance manual (PDF)","Endura XL 产品资料 (PDF)":"Endura XL product literature (PDF)","原站（英文完整版）":"Original site (full English version)"};
+var HANT_TEXT={"语言": "語言", "风格": "風格", "界面风格": "界面風格", "工程蓝": "工程藍", "蓝图": "藍圖", "极简": "極簡", "暖铜": "暖銅", "界面风格：工程蓝": "界面風格：工程藍", "界面风格：蓝图": "界面風格：藍圖", "界面风格：极简": "界面風格：極簡", "界面风格：暖铜": "界面風格：暖銅", "隔油器选型计算器": "隔油器選型計算器", "商用厨房 · 排水选型工具": "商用廚房 · 排水選型工具", "从水槽尺寸到型号，一步算清": "從水槽尺寸到型號，一步算清", "量出水槽的长、宽、水深，页面按 75% 工作容积换算排水流量（GPM），再匹配最小够用的 Canplas Endura 铭牌规格与具体型号——不用在长文里翻公式。": "量出水槽的長、寬、水深，頁面按 75% 工作容積換算排水流量（GPM），再匹配最小夠用的 Canplas Endura 銘牌規格與具體型號——不用在長文裡翻公式。", "规格范围": "規格範圍", "型号库": "型號庫", "15 款": "15 款", "多水槽": "多水槽", "合并计算": "合併計算", "排水时间": "排水時間", "1 / 2 分钟": "1 / 2 分鐘", "水槽经流量控制装置接入隔油器、再排入下水道的示意图": "水槽經流量控制裝置接入隔油器、再排入下水道的示意圖", "水槽": "水槽", "流量控制": "流量控制", "隔油器": "隔油器", "油脂上浮 · 挡板分离": "油脂上浮 · 擋板分離", "排水": "排水", "通气管": "通氣管", "水槽 → 流量控制 → 隔油器（IN/OUT 不可装反）→ 通气排水": "水槽 → 流量控制 → 隔油器（IN/OUT 不可裝反）→ 通氣排水", "页面导航": "頁面導航", "选型计算器": "選型計算器", "已载入一组示例（后厨双槽 + 前台单槽），直接改数字即可。多个水槽共用一台隔油器时，逐个添加，流量自动合并。": "已載入一組示例（後廚雙槽 + 前台單槽），直接改數字即可。多個水槽共用一台隔油器時，逐個添加，流量自動合併。", "排水时间（按当地规范选）": "排水時間（按當地規範選）", "2 分钟": "2 分鐘", "1 分钟": "1 分鐘", "尺寸单位": "尺寸單位", "英寸 in": "英寸 in", "厘米 cm": "厘米 cm", "载入示例": "載入示例", "清空重填": "清空重填", "＋ 添加一个共用此隔油器的水槽": "＋ 添加一個共用此隔油器的水槽", "水深填": "水深填", "可用水深": "可用水深", "（水面到槽底），不是水槽外高。结果随输入实时更新。": "（水面到槽底），不是水槽外高。結果隨輸入即時更新。", "计算流量 → 选用铭牌规格": "計算流量 → 選用銘牌規格", "输入水槽尺寸后，这里给出选型结论。": "輸入水槽尺寸後，這裡給出選型結論。", "水槽总体积": "水槽總體積", "满槽容积（美制加仑）": "滿槽容積（美制加侖）", "75% 工作容积": "75% 工作容積", "规格余量": "規格餘量", "匹配型号（同规格并列比较）": "匹配型號（同規格並列比較）", "复制选型结论": "複製選型結論", "已复制 ✓": "已複製 ✓", "商用厨房不锈钢三槽水槽": "商用廚房不鏽鋼三槽水槽", "量的是水槽": "量的是水槽", "逐格量长、宽与可用水深，多格乘格数——这是选型的起点。": "逐格量長、寬與可用水深，多格乘格數——這是選型的起點。", "不锈钢隔油器安装在商用厨房水槽下方": "不鏽鋼隔油器安裝在商用廚房水槽下方", "装在槽下": "裝在槽下", "就近接入排水，盖上留足抽挡板的检修净高。": "就近接入排水，蓋上留足抽擋板的檢修淨高。", "Canplas Endura 隔油器本体与流量控制件": "Canplas Endura 隔油器本體與流量控制件", "Endura 本体 + 流量控制": "Endura 本體 + 流量控制", "灰色聚丙烯箱体，左下为随附流量控制件，安装时必装。": "灰色聚丙烯箱體，左下為隨附流量控制件，安裝時必裝。", "计算方法": "計算方法", "美国商用厨房通用的水槽容积法（CSA B481 亦有记载）：把水槽容积换算成排水流量，再向上匹配铭牌规格。最终以当地主管部门要求为准。": "美國商用廚房通用的水槽容積法（CSA B481 亦有記載）：把水槽容積換算成排水流量，再向上匹配銘牌規格。最終以當地主管部門要求為準。", "量水槽": "量水槽", "逐槽量长、宽、可用水深；多格水槽乘以格数，或逐格相加。": "逐槽量長、寬、可用水深；多格水槽乘以格數，或逐格相加。", "体积 = 长 × 宽 × 水深 × 格数": "體積 = 長 × 寬 × 水深 × 格數", "换算加仑": "換算加侖", "231 立方英寸 = 1 美制加仑（不是英制加仑）。": "231 立方英寸 = 1 美制加侖（不是英制加侖）。", "加仑 = 立方英寸 ÷ 231": "加侖 = 立方英寸 ÷ 231", "取 75% 工作容积": "取 75% 工作容積", "按 75% 充盈计算实际排水量，这是中间量，不是隔油器大小。": "按 75% 充盈計算實際排水量，這是中間量，不是隔油器大小。", "工作容积 = 加仑 × 0.75": "工作容積 = 加侖 × 0.75", "除以排水时间": "除以排水時間", "默认 2 分钟，部分地区用 1 分钟（流量翻倍）。多槽先合并未四舍五入的流量。": "預設 2 分鐘，部分地區用 1 分鐘（流量翻倍）。多槽先合併未四捨五入的流量。", "GPM = 工作容积 ÷ 分钟": "GPM = 工作容積 ÷ 分鐘", "选用规格 = 最小 ≥ 计算流量的铭牌 GPM": "選用規格 = 最小 ≥ 計算流量的銘牌 GPM", "（13 → 15，恰好 15 仍选 15）": "（13 → 15，恰好 15 仍選 15）", "铭牌 GPM 是额定流量（加仑/分钟），不是箱体容积，两者不要混淆。": "銘牌 GPM 是額定流量（加侖/分鐘），不是箱體容積，兩者不要混淆。", "示例验算：": "示例驗算：", "后厨双槽 13.75 × 16.5 × 7 × 2 ≈ 5.2 GPM；前台单槽 21 × 14 × 8.75 ≈ 4.2 GPM。合并约 9.3 GPM → 选": "後廚雙槽 13.75 × 16.5 × 7 × 2 ≈ 5.2 GPM；前台單槽 21 × 14 × 8.75 ≈ 4.2 GPM。合併約 9.3 GPM → 選", "。若当地按 1 分钟排水，合并约 18.7 GPM → 选 20 GPM。排水时间选错，规格差一档——务必先确认当地规范。": "。若當地按 1 分鐘排水，合併約 18.7 GPM → 選 20 GPM。排水時間選錯，規格差一檔——務必先確認當地規範。", "同规格有多个型号，怎么选": "同規格有多個型號，怎麼選", "先定铭牌 GPM，再在同规格里比箱体尺寸、接口高度（D 值：箱底到进/出口中心）和管径。现场尺寸没量之前，不要断定唯一型号。": "先定銘牌 GPM，再在同規格裡比箱體尺寸、接口高度（D 值：箱底到進/出口中心）和管徑。現場尺寸沒量之前，不要斷定唯一型號。", "紧凑款 vs 长箱款": "緊湊款 vs 長箱款", "两者宽、高、D 值、管径全同，差别只在长度：": "兩者寬、高、D 值、管徑全同，差別只在長度：", "长 14.5 in — 空间紧选它": "長 14.5 in — 空間緊選它", "长 23.6 in — 长箱款": "長 23.6 in — 長箱款", "矮型款 vs 标准款": "矮型款 vs 標準款", "层高或现有管道偏低时，矮型款是关键：": "層高或現有管道偏低時，矮型款是關鍵：", "高 11 in、D 7 in — 矮型": "高 11 in、D 7 in — 矮型", "高 16.5 in — 标准，2 / 3 in 管": "高 16.5 in — 標準，2 / 3 in 管", "只差管径": "只差管徑", "同规格箱体尺寸相同，按现有管道选接口：": "同規格箱體尺寸相同，按現有管道選接口：", "系列 — 3 in 接口": "系列 — 3 in 接口", "系列 — 4 in 接口": "系列 — 4 in 接口", "Canplas Endura 型号库": "Canplas Endura 型號庫", "点规格筛选；计算器选中的规格会在表中高亮。尺寸单位英寸，A / B / E 为长 / 宽 / 高，D 为箱底到进出水口中心高。": "點規格篩選；計算器選中的規格會在表中高亮。尺寸單位英寸，A / B / E 為長 / 寬 / 高，D 為箱底到進出水口中心高。", "按 GPM 筛选型号": "按 GPM 篩選型號", "型号": "型號", "铭牌 GPM": "銘牌 GPM", "长 A": "長 A", "宽 B": "寬 B", "高 E": "高 E", "D 值": "D 值", "接口": "接口", "备注": "備註", "注：7 / 10 / 紧凑 15 GPM 的 A（14.5）小于 B（17.5），这是厂家图纸标注方式，不是笔误。75–150 GPM 为 XL 系列，同尺寸不同盖板承重等级。数据整理自 Canplas 官方产品页与送审资料。": "註：7 / 10 / 緊湊 15 GPM 的 A（14.5）小於 B（17.5），這是廠家圖紙標註方式，不是筆誤。75–150 GPM 為 XL 系列，同尺寸不同蓋板承重等級。數據整理自 Canplas 官方產品頁與送審資料。", "安装方式": "安裝方式", "五种典型做法，摘要自 Canplas Endura 安装/使用/保养手册。选哪种取决于现场标高与检修空间，当地规范优先。": "五種典型做法，摘要自 Canplas Endura 安裝/使用/保養手冊。選哪種取決於現場標高與檢修空間，當地規範優先。", "隔油器安装剖面示意图": "隔油器安裝剖面示意圖", "就近安装": "就近安裝", "尽量靠近所服务的洁具，水平管段不超过 25 ft（约 8 m），排水坡度 ≥ 1/4 in/ft。": "盡量靠近所服務的潔具，水平管段不超過 25 ft（約 8 m），排水坡度 ≥ 1/4 in/ft。", "流量控制必装": "流量控制必裝", "装在最后一个洁具之后、最低洁具下方附近；多槽共用只装一个，进气口保持敞开。": "裝在最後一個潔具之後、最低潔具下方附近；多槽共用只裝一個，進氣口保持敞開。", "通气与清扫口": "通氣與清掃口", "排水须通气防虹吸，多数规范要求上下游各一根通气管；清扫口按当地要求设置。": "排水須通氣防虹吸，多數規範要求上下游各一根通氣管；清掃口按當地要求設置。", "禁止试压": "禁止試壓", "隔油器本体不得做压力测试；管路试压时先把它隔离。日常清理使底部沉渣不超过 1 in。": "隔油器本體不得做壓力測試；管路試壓時先把它隔離。日常清理使底部沉渣不超過 1 in。", "常见问题": "常見問題", "选型、采购与维护里最容易踩的坑。": "選型、採購與維護裡最容易踩的坑。", "铭牌 GPM 和箱体容积是一回事吗？": "銘牌 GPM 和箱體容積是一回事嗎？", "不是。铭牌 GPM 是额定": "不是。銘牌 GPM 是額定", "流量": "流量", "（美制加仑/分钟），例如 15 GPM 表示每分钟可接收 15 加仑排水；箱体液体容积是另一个数字。选型只看流量规格。": "（美制加侖/分鐘），例如 15 GPM 表示每分鐘可接收 15 加侖排水；箱體液體容積是另一個數字。選型只看流量規格。", "排水时间选 1 分钟还是 2 分钟？": "排水時間選 1 分鐘還是 2 分鐘？", "按当地给排水主管部门的要求。本页默认 2 分钟，部分地区用 1 分钟——同样水槽，1 分钟算出的流量是 2 分钟的两倍，规格可能差一到两档。购买前先确认。": "按當地給排水主管部門的要求。本頁預設 2 分鐘，部分地區用 1 分鐘——同樣水槽，1 分鐘算出的流量是 2 分鐘的兩倍，規格可能差一到兩檔。購買前先確認。", "多个水槽共用一台，怎么算？": "多個水槽共用一台，怎麼算？", "每个水槽分别算流量，把": "每個水槽分別算流量，把", "未四舍五入": "未四捨五入", "的 GPM 相加，再向上匹配铭牌规格。只按单个水槽选型会偏小。": "的 GPM 相加，再向上匹配銘牌規格。只按單個水槽選型會偏小。", "洗碗机、食物粉碎机能接进来吗？": "洗碗機、食物粉碎機能接進來嗎？", "洗碗机在当地规范允许时可接，但工业洗涤剂会影响分离效果，厂家建议每台商用洗碗机单独配一台。食物粉碎机排入时强烈建议加固体拦截器（3911A02 / 3911A02-5）；不加的话，粉碎机排水应绕过隔油器。": "洗碗機在當地規範允許時可接，但工業洗滌劑會影響分離效果，廠家建議每台商用洗碗機單獨配一台。食物粉碎機排入時強烈建議加固體攔截器（3911A02 / 3911A02-5）；不加的話，粉碎機排水應繞過隔油器。", "盖子上方要留多少检修空间？": "蓋子上方要留多少檢修空間？", "要能抽出内部挡板：7–35 GPM 至少留 15 in，25 GPM 矮型款 6 in，50 GPM 需 21 in。槽下空间不够时，改半埋式而不是硬塞。7 / 10 GPM 紧凑款无延长套件；15–50 GPM 延长件最高可抬升 18 in，XL 系列最高 72 in。": "要能抽出內部擋板：7–35 GPM 至少留 15 in，25 GPM 矮型款 6 in，50 GPM 需 21 in。槽下空間不夠時，改半埋式而不是硬塞。7 / 10 GPM 緊湊款無延長套件；15–50 GPM 延長件最高可抬升 18 in，XL 系列最高 72 in。", "购买时要注意什么？": "購買時要注意什麼？", "按「铭牌 GPM + 箱体尺寸 + 接口管径」三项核对具体型号，不要只看商品标题——市面上有标题写某型号、图片却是另一尺寸的 listing。hub / spigot / 螺纹是接口形式变体，管径相同。": "按「銘牌 GPM + 箱體尺寸 + 接口管徑」三項核對具體型號，不要只看商品標題——市面上有標題寫某型號、圖片卻是另一尺寸的 listing。hub / spigot / 螺紋是接口形式變體，管徑相同。", "价格随渠道波动，下单前以商家页面为准；XL（75–150 GPM）通常需向经销商询价。本页不销售产品。": "價格隨渠道波動，下單前以商家頁面為準；XL（75–150 GPM）通常需向經銷商詢價。本頁不銷售產品。", "这页适用于哪些地区？": "這頁適用於哪些地區？", "方法与单位（英寸、美制加仑、GPM）面向美国商用厨房；加拿大在当地主管部门接受此方法时可同样使用。无论何地，最终规格与安装方式以当地规范和审批为准。本页为独立参考页，非 Canplas 或 CSA 官方页面。": "方法與單位（英寸、美制加侖、GPM）面向美國商用廚房；加拿大在當地主管部門接受此方法時可同樣使用。無論何地，最終規格與安裝方式以當地規範和審批為準。本頁為獨立參考頁，非 Canplas 或 CSA 官方頁面。", "关于本页": "關於本頁", "独立参考工具：按水槽容积法计算排水流量，匹配 Canplas Endura 铭牌规格。型号与尺寸整理自厂家公开资料，安装要点摘要自厂家手册；不构成工程设计或规范审批，施工前请与当地主管部门及持证水暖工确认。": "獨立參考工具：按水槽容積法計算排水流量，匹配 Canplas Endura 銘牌規格。型號與尺寸整理自廠家公開資料，安裝要點摘要自廠家手冊；不構成工程設計或規範審批，施工前請與當地主管部門及持證水暖工確認。", "官方资料": "官方資料", "Canplas Endura 产品页": "Canplas Endura 產品頁", "Endura 安装 / 使用 / 保养手册 (PDF)": "Endura 安裝 / 使用 / 保養手冊 (PDF)", "Endura XL 产品资料 (PDF)": "Endura XL 產品資料 (PDF)", "原站（英文完整版）": "原站（英文完整版）"};
+var FR_TEXT={"语言": "Langue", "风格": "Style", "界面风格": "Style d'interface", "工程蓝": "Bleu technique", "蓝图": "Plan bleu", "极简": "Minimal", "暖铜": "Cuivre chaud", "界面风格：工程蓝": "Style d'interface : Bleu technique", "界面风格：蓝图": "Style d'interface : Plan bleu", "界面风格：极简": "Style d'interface : Minimal", "界面风格：暖铜": "Style d'interface : Cuivre chaud", "隔油器选型计算器": "Calculateur de séparateur de graisses", "商用厨房 · 排水选型工具": "Cuisine commerciale · dimensionnement du drainage", "从水槽尺寸到型号，一步算清": "De la taille de l'évier au modèle, en une étape", "量出水槽的长、宽、水深，页面按 75% 工作容积换算排水流量（GPM），再匹配最小够用的 Canplas Endura 铭牌规格与具体型号——不用在长文里翻公式。": "Mesurez la longueur, la largeur et la profondeur d'eau de l'évier. La page les convertit en débit d'évacuation (GPM) à 75 % du volume utile, puis choisit la plus petite taille nominale Canplas Endura et le modèle qui la couvre — sans fouiller de longs articles pour trouver la formule.", "规格范围": "Gamme de tailles", "型号库": "Modèles", "15 款": "15 modèles", "多水槽": "Éviers multiples", "合并计算": "Débit combiné", "排水时间": "Temps de vidange", "1 / 2 分钟": "1 / 2 min", "水槽经流量控制装置接入隔油器、再排入下水道的示意图": "Schéma d'un évier se vidant par un régulateur de débit dans un séparateur de graisses, puis vers l'égout", "水槽": "Évier", "流量控制": "Régulateur de débit", "隔油器": "Séparateur de graisses", "油脂上浮 · 挡板分离": "La graisse remonte · déflecteurs", "排水": "Évacuation", "通气管": "Évent", "水槽 → 流量控制 → 隔油器（IN/OUT 不可装反）→ 通气排水": "Évier → régulateur de débit → séparateur (IN/OUT à ne pas inverser) → évacuation ventilée", "页面导航": "Navigation de la page", "选型计算器": "Calculateur de dimensionnement", "已载入一组示例（后厨双槽 + 前台单槽），直接改数字即可。多个水槽共用一台隔油器时，逐个添加，流量自动合并。": "Un exemple est chargé (évier double d'arrière-cuisine + évier simple d'avant) — modifiez simplement les chiffres. Quand plusieurs éviers partagent un même séparateur, ajoutez chacun d'eux : leurs débits se combinent automatiquement.", "排水时间（按当地规范选）": "Temps de vidange (selon le code local)", "2 分钟": "2 min", "1 分钟": "1 min", "尺寸单位": "Unité de mesure", "英寸 in": "Pouces (in)", "厘米 cm": "Centimètres (cm)", "载入示例": "Charger l'exemple", "清空重填": "Tout effacer", "＋ 添加一个共用此隔油器的水槽": "＋ Ajouter un évier partageant ce séparateur", "水深填": "Pour la profondeur, saisissez la ", "可用水深": "profondeur d'eau utile", "（水面到槽底），不是水槽外高。结果随输入实时更新。": " (de la surface de l'eau au fond de l'évier), et non la hauteur extérieure de l'évier. Les résultats se mettent à jour à la saisie.", "计算流量 → 选用铭牌规格": "Débit calculé → taille nominale choisie", "输入水槽尺寸后，这里给出选型结论。": "Entrez les dimensions de l'évier : la conclusion de dimensionnement s'affichera ici.", "水槽总体积": "Volume total des éviers", "满槽容积（美制加仑）": "Volume plein (gallons US)", "75% 工作容积": "Volume utile à 75 %", "规格余量": "Marge de taille", "匹配型号（同规格并列比较）": "Modèles correspondants (même taille, côte à côte)", "复制选型结论": "Copier le résultat", "已复制 ✓": "Copié ✓", "商用厨房不锈钢三槽水槽": "Évier trois bacs en inox dans une cuisine commerciale", "量的是水槽": "Commencez par l'évier", "逐格量长、宽与可用水深，多格乘格数——这是选型的起点。": "Mesurez la longueur, la largeur et la profondeur utile de chaque bac, multipliées par le nombre de bacs — le dimensionnement commence ici.", "不锈钢隔油器安装在商用厨房水槽下方": "Séparateur de graisses en inox installé sous un évier de cuisine commerciale", "装在槽下": "Sous l'évier", "就近接入排水，盖上留足抽挡板的检修净高。": "Raccordez au plus près de l'évacuation et laissez assez de dégagement au-dessus du couvercle pour retirer les déflecteurs.", "Canplas Endura 隔油器本体与流量控制件": "Séparateur Canplas Endura et son régulateur de débit", "Endura 本体 + 流量控制": "Séparateur Endura + régulateur", "灰色聚丙烯箱体，左下为随附流量控制件，安装时必装。": "Cuve en polypropylène gris ; le régulateur fourni, en bas à gauche, doit être installé.", "计算方法": "Méthode de calcul", "美国商用厨房通用的水槽容积法（CSA B481 亦有记载）：把水槽容积换算成排水流量，再向上匹配铭牌规格。最终以当地主管部门要求为准。": "La méthode du volume d'évier, standard dans les cuisines commerciales américaines (aussi documentée dans la CSA B481) : convertir le volume de l'évier en débit d'évacuation, puis arrondir à la taille nominale supérieure. Les exigences de l'autorité locale prévalent en dernier ressort.", "量水槽": "Mesurer l'évier", "逐槽量长、宽、可用水深；多格水槽乘以格数，或逐格相加。": "Mesurez la longueur, la largeur et la profondeur utile de chaque évier ; multipliez par le nombre de bacs, ou additionnez bac par bac.", "体积 = 长 × 宽 × 水深 × 格数": "Volume = L × l × profondeur × bacs", "换算加仑": "Convertir en gallons", "231 立方英寸 = 1 美制加仑（不是英制加仑）。": "231 pouces cubes = 1 gallon US (pas un gallon impérial).", "加仑 = 立方英寸 ÷ 231": "Gallons = pouces cubes ÷ 231", "取 75% 工作容积": "Prendre 75 % du volume utile", "按 75% 充盈计算实际排水量，这是中间量，不是隔油器大小。": "L'évacuation réelle est calculée à 75 % de remplissage — une valeur intermédiaire, pas la taille du séparateur.", "工作容积 = 加仑 × 0.75": "Volume utile = gallons × 0,75", "除以排水时间": "Diviser par le temps de vidange", "默认 2 分钟，部分地区用 1 分钟（流量翻倍）。多槽先合并未四舍五入的流量。": "2 minutes par défaut ; certaines régions utilisent 1 minute (débit doublé). Combinez d'abord les débits non arrondis de tous les éviers.", "GPM = 工作容积 ÷ 分钟": "GPM = volume utile ÷ minutes", "选用规格 = 最小 ≥ 计算流量的铭牌 GPM": "Taille choisie = plus petit GPM nominal ≥ débit calculé", "（13 → 15，恰好 15 仍选 15）": "(13 → 15 ; exactement 15 choisit quand même 15)", "铭牌 GPM 是额定流量（加仑/分钟），不是箱体容积，两者不要混淆。": "Le GPM nominal est un débit nominal (gallons par minute), pas le volume de la cuve — ne confondez pas les deux.", "示例验算：": "Exemple chiffré : ", "后厨双槽 13.75 × 16.5 × 7 × 2 ≈ 5.2 GPM；前台单槽 21 × 14 × 8.75 ≈ 4.2 GPM。合并约 9.3 GPM → 选": "Évier double d'arrière-cuisine 13,75 × 16,5 × 7 × 2 ≈ 5,2 GPM ; évier simple d'avant 21 × 14 × 8,75 ≈ 4,2 GPM. Combiné ≈ 9,3 GPM → choisir ", "。若当地按 1 分钟排水，合并约 18.7 GPM → 选 20 GPM。排水时间选错，规格差一档——务必先确认当地规范。": ". Avec une vidange en 1 minute, le débit combiné est ≈ 18,7 GPM → choisir 20 GPM. Se tromper de temps de vidange, c'est se tromper d'une taille — confirmez d'abord votre code local.", "同规格有多个型号，怎么选": "Choisir entre les modèles d'une même taille", "先定铭牌 GPM，再在同规格里比箱体尺寸、接口高度（D 值：箱底到进/出口中心）和管径。现场尺寸没量之前，不要断定唯一型号。": "Fixez d'abord le GPM nominal, puis comparez, à taille égale, les dimensions de la cuve, la hauteur de raccordement (la cote D : du fond de la cuve à l'axe entrée/sortie) et le diamètre de tuyau. Ne vous arrêtez pas sur un modèle avant d'avoir mesuré sur place.", "紧凑款 vs 长箱款": "Compact ou modèle long", "两者宽、高、D 值、管径全同，差别只在长度：": "Largeur, hauteur, cote D et diamètre sont identiques — seule la longueur diffère :", "长 14.5 in — 空间紧选它": "14,5 in de long — à choisir quand la place manque", "长 23.6 in — 长箱款": "23,6 in de long — le modèle long", "矮型款 vs 标准款": "Profil bas ou standard", "层高或现有管道偏低时，矮型款是关键：": "Quand la hauteur libre ou la tuyauterie existante est basse, le modèle à profil bas est la clé :", "高 11 in、D 7 in — 矮型": "11 in de haut, D 7 in — profil bas", "高 16.5 in — 标准，2 / 3 in 管": "16,5 in de haut — standard, tuyau 2 / 3 in", "只差管径": "Seul le diamètre diffère", "同规格箱体尺寸相同，按现有管道选接口：": "Même cuve à taille égale — assortissez le raccord à votre tuyauterie existante :", "系列 — 3 in 接口": " — raccord 3 in", "系列 — 4 in 接口": " — raccord 4 in", "Canplas Endura 型号库": "Catalogue des modèles Canplas Endura", "点规格筛选；计算器选中的规格会在表中高亮。尺寸单位英寸，A / B / E 为长 / 宽 / 高，D 为箱底到进出水口中心高。": "Touchez une taille pour filtrer ; la taille choisie par le calculateur est surlignée dans le tableau. Dimensions en pouces — A / B / E : longueur / largeur / hauteur, D : du fond de la cuve à l'axe entrée/sortie.", "按 GPM 筛选型号": "Filtrer les modèles par GPM", "型号": "Modèle", "铭牌 GPM": "GPM nominal", "长 A": "Longueur A", "宽 B": "Largeur B", "高 E": "Hauteur E", "D 值": "Cote D", "接口": "Raccord", "备注": "Remarques", "注：7 / 10 / 紧凑 15 GPM 的 A（14.5）小于 B（17.5），这是厂家图纸标注方式，不是笔误。75–150 GPM 为 XL 系列，同尺寸不同盖板承重等级。数据整理自 Canplas 官方产品页与送审资料。": "Note : sur les modèles 7 / 10 / 15 GPM compacts, A (14,5) est inférieur à B (17,5) — c'est ainsi que les plans du fabricant le cotent, ce n'est pas une coquille. Les modèles 75–150 GPM forment la série XL : mêmes dimensions, classes de charge de couvercle différentes. Données compilées à partir des pages produits et documents de soumission de Canplas.", "安装方式": "Installation", "五种典型做法，摘要自 Canplas Endura 安装/使用/保养手册。选哪种取决于现场标高与检修空间，当地规范优先。": "Cinq configurations typiques, résumées du manuel d'installation / d'utilisation / d'entretien Canplas Endura. Le bon choix dépend des niveaux sur place et de l'accès pour l'entretien ; le code local prime.", "隔油器安装剖面示意图": "Schéma en coupe de l'installation du séparateur", "就近安装": "Installer au plus près", "尽量靠近所服务的洁具，水平管段不超过 25 ft（约 8 m），排水坡度 ≥ 1/4 in/ft。": "Le plus près possible des appareils desservis ; tronçons horizontaux de 25 ft au maximum (environ 8 m), pente d'évacuation d'au moins 1/4 in/ft.", "流量控制必装": "Le régulateur de débit est obligatoire", "装在最后一个洁具之后、最低洁具下方附近；多槽共用只装一个，进气口保持敞开。": "Après le dernier appareil, près et sous le plus bas ; un seul pour des éviers partagés, prise d'air dégagée.", "通气与清扫口": "Évent et regards de nettoyage", "排水须通气防虹吸，多数规范要求上下游各一根通气管；清扫口按当地要求设置。": "L'évacuation doit être ventilée contre le siphonnage — la plupart des codes exigent un évent en amont et en aval ; ajoutez les regards selon les exigences locales.", "禁止试压": "Ne jamais tester sous pression", "隔油器本体不得做压力测试；管路试压时先把它隔离。日常清理使底部沉渣不超过 1 in。": "Le séparateur lui-même ne doit pas subir d'essai de pression ; isolez-le lors des essais de tuyauterie. Nettoyez régulièrement pour garder les sédiments du fond sous 1 in.", "常见问题": "Questions fréquentes", "选型、采购与维护里最容易踩的坑。": "Les pièges les plus fréquents en dimensionnement, achat et entretien.", "铭牌 GPM 和箱体容积是一回事吗？": "Le GPM nominal, est-ce la même chose que le volume de la cuve ?", "不是。铭牌 GPM 是额定": "Non. Le GPM nominal est un ", "流量": "débit", "（美制加仑/分钟），例如 15 GPM 表示每分钟可接收 15 加仑排水；箱体液体容积是另一个数字。选型只看流量规格。": " nominal (gallons US par minute) — 15 GPM signifie qu'il peut recevoir 15 gallons par minute. Le volume de liquide de la cuve est un autre chiffre ; dimensionnez uniquement selon le débit nominal.", "排水时间选 1 分钟还是 2 分钟？": "Temps de vidange : 1 minute ou 2 ?", "按当地给排水主管部门的要求。本页默认 2 分钟，部分地区用 1 分钟——同样水槽，1 分钟算出的流量是 2 分钟的两倍，规格可能差一到两档。购买前先确认。": "Selon ce qu'exige votre autorité locale de plomberie. Cette page utilise 2 minutes par défaut ; certaines régions utilisent 1 minute — pour le même évier, le débit calculé double et la taille peut changer d'un ou deux crans. Confirmez avant d'acheter.", "多个水槽共用一台，怎么算？": "Plusieurs éviers partagent un modèle — comment calculer ?", "每个水槽分别算流量，把": "Calculez le débit de chaque évier, additionnez les valeurs GPM ", "未四舍五入": "non arrondies", "的 GPM 相加，再向上匹配铭牌规格。只按单个水槽选型会偏小。": " , puis arrondissez à la taille nominale supérieure. Dimensionner sur un seul évier donne un modèle trop petit.", "洗碗机、食物粉碎机能接进来吗？": "Peut-on raccorder un lave-vaisselle ou un broyeur ?", "洗碗机在当地规范允许时可接，但工业洗涤剂会影响分离效果，厂家建议每台商用洗碗机单独配一台。食物粉碎机排入时强烈建议加固体拦截器（3911A02 / 3911A02-5）；不加的话，粉碎机排水应绕过隔油器。": "Un lave-vaisselle peut être raccordé là où le code local l'autorise, mais les détergents industriels nuisent à la séparation : le fabricant recommande un modèle dédié par lave-vaisselle commercial. Si un broyeur s'y déverse, un séparateur de solides (3911A02 / 3911A02-5) est fortement recommandé ; sinon, contournez le séparateur avec l'évacuation du broyeur.", "盖子上方要留多少检修空间？": "Quel dégagement d'entretien faut-il au-dessus du couvercle ?", "要能抽出内部挡板：7–35 GPM 至少留 15 in，25 GPM 矮型款 6 in，50 GPM 需 21 in。槽下空间不够时，改半埋式而不是硬塞。7 / 10 GPM 紧凑款无延长套件；15–50 GPM 延长件最高可抬升 18 in，XL 系列最高 72 in。": "Assez pour retirer les déflecteurs internes : au moins 15 in pour 7–35 GPM, 6 in pour le 25 GPM à profil bas, 21 in pour 50 GPM. Si la place sous l'évier manque, passez en semi-encastré plutôt que de forcer. Aucun kit de rehausse n'existe pour les modèles compacts 7 / 10 GPM ; les rehausses 15–50 GPM montent jusqu'à 18 in, celles des XL jusqu'à 72 in.", "购买时要注意什么？": "À quoi faire attention à l'achat ?", "按「铭牌 GPM + 箱体尺寸 + 接口管径」三项核对具体型号，不要只看商品标题——市面上有标题写某型号、图片却是另一尺寸的 listing。hub / spigot / 螺纹是接口形式变体，管径相同。": "Vérifiez le modèle exact sur trois points — GPM nominal, dimensions de la cuve et diamètre de raccord — et pas seulement le titre de l'annonce ; certaines annonces nomment un modèle en montrant une autre taille. Hub / spigot / fileté sont des variantes de raccord au même diamètre.", "价格随渠道波动，下单前以商家页面为准；XL（75–150 GPM）通常需向经销商询价。本页不销售产品。": "Les prix varient selon le canal, vérifiez la page du vendeur avant de commander ; les modèles XL (75–150 GPM) sont habituellement cotés par les distributeurs. Cette page ne vend pas de produits.", "这页适用于哪些地区？": "À quelles régions cette page s'applique-t-elle ?", "方法与单位（英寸、美制加仑、GPM）面向美国商用厨房；加拿大在当地主管部门接受此方法时可同样使用。无论何地，最终规格与安装方式以当地规范和审批为准。本页为独立参考页，非 Canplas 或 CSA 官方页面。": "La méthode et les unités (pouces, gallons US, GPM) visent les cuisines commerciales américaines ; elle peut servir au Canada là où l'autorité locale accepte cette méthode. Partout, la taille finale et l'installation restent soumises au code local et à son approbation. Ceci est une page de référence indépendante, pas une page officielle de Canplas ou de la CSA.", "关于本页": "À propos de cette page", "独立参考工具：按水槽容积法计算排水流量，匹配 Canplas Endura 铭牌规格。型号与尺寸整理自厂家公开资料，安装要点摘要自厂家手册；不构成工程设计或规范审批，施工前请与当地主管部门及持证水暖工确认。": "Outil de référence indépendant : il calcule le débit d'évacuation par la méthode du volume d'évier et choisit les tailles nominales Canplas Endura. Modèles et dimensions sont compilés des documents publics du fabricant et les points d'installation résumés de son manuel ; ceci ne constitue ni une conception technique ni une approbation de code — confirmez auprès de votre autorité locale et d'un plombier agréé avant d'installer.", "官方资料": "Ressources officielles", "Canplas Endura 产品页": "Page produits Canplas Endura", "Endura 安装 / 使用 / 保养手册 (PDF)": "Manuel d'installation / d'utilisation / d'entretien Endura (PDF)", "Endura XL 产品资料 (PDF)": "Documentation produit Endura XL (PDF)", "原站（英文完整版）": "Site d'origine (version anglaise complète)"};
+var TEXTS={en:EN_TEXT,hant:HANT_TEXT,fr:FR_TEXT};
+var NOTE_TEXT={
+ en:{"紧凑款":"Compact","长箱款":"Long-body","矮型款":"Low-profile","标准款":"Standard","XL · 盖板等级不同":"XL · cover load class varies"},
+ hant:{"紧凑款":"緊湊款","长箱款":"長箱款","矮型款":"矮型款","标准款":"標準款","XL · 盖板等级不同":"XL · 蓋板等級不同"},
+ fr:{"紧凑款":"Compact","长箱款":"Modèle long","矮型款":"Profil bas","标准款":"Standard","XL · 盖板等级不同":"XL · classe de charge du couvercle variable"}};
+var NAME_VARIANTS=[
+ {zh:"后厨双槽水槽",en:"Back-of-house double sink",hant:"後廚雙槽水槽",fr:"Évier double (arrière-cuisine)"},
+ {zh:"前台单槽水槽",en:"Front single sink",hant:"前台單槽水槽",fr:"Évier simple (avant)"}];
+function t(zh,en,hant,fr){
+  if(state.lang==="en")return en;
+  if(state.lang==="hant")return hant!==undefined?hant:zh;
+  if(state.lang==="fr")return fr!==undefined?fr:en;
+  return zh;
+}
+function noteText(m){var d=NOTE_TEXT[state.lang];return d?(d[m.note]||m.note):m.note}
+var origText=new WeakMap(),origAttr=new WeakMap();
+function applyStaticText(){
+  var dict=TEXTS[state.lang]||null;
+  var walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+  var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(function(node){
+    var parent=node.parentElement;
+    if(!parent||parent.tagName==="SCRIPT"||parent.tagName==="STYLE")return;
+    var m=node.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    if(!m||!m[2])return;
+    if(parent.dataset&&parent.dataset.zh&&parent.dataset.en){
+      node.nodeValue=m[1]+(parent.dataset[state.lang]||parent.dataset.zh)+m[3];return;
+    }
+    if(!origText.has(node))origText.set(node,m[2]);
+    var src=origText.get(node);
+    node.nodeValue=m[1]+(dict&&dict[src]?dict[src]:src)+m[3];
+  });
+  document.querySelectorAll("[aria-label],[alt],[title]").forEach(function(el){
+    if(!origAttr.has(el))origAttr.set(el,{});
+    var store=origAttr.get(el);
+    ["aria-label","alt","title"].forEach(function(attr){
+      var v=el.getAttribute(attr);
+      if(!v)return;
+      if(!(attr in store))store[attr]=v.trim();
+      var src=store[attr];
+      el.setAttribute(attr,dict&&dict[src]?dict[src]:src);
+    });
+  });
+}
+function translateSinkNames(){
+  sinks.forEach(function(sk){
+    NAME_VARIANTS.forEach(function(v){
+      ["zh","en","hant","fr"].forEach(function(l){if(sk.name===v[l])sk.name=v[state.lang]});
+    });
+    var m=sk.name.match(/^(?:水槽|Sink|Évier) (\d+)$/);
+    if(m)sk.name=t("水槽 ","Sink ","水槽 ","Évier ")+m[1];
+  });
+}
+function setLang(lang){
+  state.lang=lang;
+  document.documentElement.lang={zh:"zh-CN",hant:"zh-Hant",en:"en",fr:"fr"}[lang]||"zh-CN";
+  document.querySelectorAll("[data-lang]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.lang===lang);
+  });
+  applyStaticText();
+  translateSinkNames();
+  renderSinks();renderFilters();renderModels();renderInstall(state.installIdx);compute();
+}
+function setTheme(theme){
+  state.theme=theme;
+  document.documentElement.setAttribute("data-theme",theme);
+  document.querySelectorAll("[data-theme-btn]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.themeBtn===theme);
+  });
+}
+
+
+var $=function(id){return document.getElementById(id)};
+function fmt(n,d){return n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function trim(n){return String(Math.round(n*100)/100)}
+function toIn(v){return state.unit==="cm"?v/2.54:v}
+function fromIn(v){return state.unit==="cm"?v*2.54:v}
+
+/* ---------- sinks UI ---------- */
+function sinkHTML(s,i){
+  var u=state.unit==="cm"?"cm":"in";
+  function dim(key,label,val){
+    return '<div class="dim"><label for="s'+i+'-'+key+'">'+label+' <span class="unit">'+u+'</span></label>'+
+      '<input id="s'+i+'-'+key+'" data-i="'+i+'" data-k="'+key+'" type="number" inputmode="decimal" min="0" step="any" value="'+(val===""?"":trim(fromIn(val)))+'"></div>';
+  }
+  return '<div class="sink">'+
+    '<div class="sink-head"><span class="sink-badge">'+(i+1)+'</span>'+
+    '<input class="sink-name" data-i="'+i+'" data-k="name" type="text" value="'+s.name.replace(/"/g,"&quot;")+'" aria-label="'+t("水槽名称","Sink name","水槽名稱","Nom de l'évier")+'">'+
+    '<span class="sink-gpm" id="sinkGpm'+i+'"></span>'+
+    (sinks.length>1?'<button type="button" class="icon-btn" data-remove="'+i+'" aria-label="'+t("删除此水槽","Remove this sink","刪除此水槽","Retirer cet évier")+'">✕</button>':'')+
+    '</div><div class="dim-grid">'+
+    dim("l",t("长度 L","Length L","長度 L","Longueur L"),s.l)+dim("w",t("宽度 W","Width W","寬度 W","Largeur l"),s.w)+dim("h",t("可用水深","Usable depth","可用水深","Profondeur utile"),s.h)+
+    '<div class="dim"><label for="s'+i+'-c">'+t("格数","Bowls","格數","Bacs")+'</label><input id="s'+i+'-c" data-i="'+i+'" data-k="c" type="number" inputmode="numeric" min="1" step="1" value="'+s.c+'"></div>'+
+    '</div><div class="sink-sub" id="sinkSub'+i+'"></div></div>';
+}
+function renderSinks(){
+  $("sinkList").innerHTML=sinks.map(sinkHTML).join("");
+  var inputs=$("sinkList").querySelectorAll("input");
+  inputs.forEach(function(inp){
+    inp.addEventListener("input",function(){
+      var i=+inp.dataset.i,k=inp.dataset.k;
+      if(k==="name"){sinks[i].name=inp.value;return}
+      if(k==="c"){sinks[i].c=inp.value===""?"":Math.max(0,parseFloat(inp.value)||0)}
+      else{sinks[i][k]=inp.value===""?"":toIn(parseFloat(inp.value))}
+      compute();
+    });
+  });
+  $("sinkList").querySelectorAll("[data-remove]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      sinks.splice(+btn.dataset.remove,1);renderSinks();compute();
+    });
+  });
+}
+
+/* ---------- compute ---------- */
+function sinkCalc(s){
+  var l=+s.l,w=+s.w,h=+s.h,c=+s.c;
+  if(!(l>0&&w>0&&h>0&&c>0))return null;
+  var cubic=l*w*h*c,gal=cubic/231,fill=gal*0.75,gpm=fill/state.drain;
+  return{cubic:cubic,gal:gal,fill:fill,gpm:gpm};
+}
+function compute(){
+  var total={cubic:0,gal:0,fill:0,gpm:0},valid=0;
+  sinks.forEach(function(s,i){
+    var r=sinkCalc(s),gEl=$("sinkGpm"+i),sEl=$("sinkSub"+i);
+    if(r){
+      valid++;total.cubic+=r.cubic;total.gal+=r.gal;total.fill+=r.fill;total.gpm+=r.gpm;
+      if(gEl)gEl.textContent=fmt(r.gpm,2)+" GPM";
+      if(sEl)sEl.textContent=fmt(r.cubic,0)+" in³ → "+fmt(r.gal,2)+" gal → 75% = "+fmt(r.fill,2)+" gal";
+    }else{
+      if(gEl)gEl.textContent="";
+      if(sEl)sEl.textContent=t("填齐长、宽、水深与格数后计算","Fill in length, width, depth and bowls to calculate","填齊長、寬、水深與格數後計算","Renseignez longueur, largeur, profondeur et nombre de bacs pour calculer");
+    }
+  });
+  $("bDrain").textContent=t(state.drain+" 分钟",state.drain+" min",state.drain+" 分鐘",state.drain+" min");
+  if(!valid){
+    state.selected=null;state.calcGpm=null;
+    $("rGpm").textContent="–";$("rSel").textContent="–";
+    $("rSub").textContent=t("输入水槽尺寸后，这里给出选型结论。","Enter sink dimensions and the sizing conclusion appears here.","輸入水槽尺寸後，這裡給出選型結論。","Entrez les dimensions de l'évier : la conclusion de dimensionnement s'affichera ici.");
+    ["bCubic","bGal","bFill","bMargin"].forEach(function(id){$(id).textContent="–"});
+    $("rMatch").innerHTML="";$("rWarn").innerHTML="";
+    setScale(0,null);highlightRows();return;
+  }
+  var gpm=total.gpm;
+  var sel=null;
+  for(var j=0;j<RATINGS.length;j++){if(gpm<=RATINGS[j]+1e-9){sel=RATINGS[j];break}}
+  state.selected=sel;state.calcGpm=gpm;
+  $("rGpm").textContent=fmt(gpm,1);
+  $("bCubic").textContent=fmt(total.cubic,0)+" in³";
+  $("bGal").textContent=fmt(total.gal,2)+" gal";
+  $("bFill").textContent=fmt(total.fill,2)+" gal";
+  if(sel===null){
+    $("rSel").textContent=">150";
+    $("rSub").innerHTML=t("计算流量超过 Endura 最大规格 <b>150 GPM</b>，需拆分系统或改用更大型的重力式隔油设施，并请工程师复核。",
+      "Calculated flow exceeds the largest Endura size, <b>150 GPM</b>. Split the system or use a larger gravity grease interceptor, and have an engineer review it.",
+      "計算流量超過 Endura 最大規格 <b>150 GPM</b>，需拆分系統或改用更大型的重力式隔油設施，並請工程師覆核。",
+      "Le débit calculé dépasse la plus grande taille Endura, <b>150 GPM</b>. Divisez le système ou utilisez un séparateur de graisses gravitaire plus grand, et faites vérifier par un ingénieur.");
+    $("bMargin").textContent="—";
+    $("rMatch").innerHTML="";
+    $("rWarn").innerHTML='<div class="warn">'+t("超出本型号库范围，不要用 150 GPM 勉强替代。","Outside this model range — do not substitute a 150 GPM unit.","超出本型號庫範圍，不要用 150 GPM 勉強替代。","Hors de cette gamme de modèles — ne remplacez pas par un modèle de 150 GPM.")+'</div>';
+  }else{
+    var margin=(sel-gpm)/gpm*100;
+    $("rSel").textContent=sel;
+    $("rSub").innerHTML=t("选用 <b>"+sel+" GPM</b> 铭牌规格（最小 ≥ 计算流量的一档），余量约 <b>"+fmt(margin,0)+"%</b>。",
+      "Select the <b>"+sel+" GPM</b> nameplate size (smallest size ≥ calculated flow), about <b>"+fmt(margin,0)+"%</b> headroom.",
+      "選用 <b>"+sel+" GPM</b> 銘牌規格（最小 ≥ 計算流量的一檔），餘量約 <b>"+fmt(margin,0)+"%</b>。",
+      "Choisissez la taille nominale <b>"+sel+" GPM</b> (la plus petite ≥ au débit calculé), soit environ <b>"+fmt(margin,0)+" %</b> de marge.");
+    $("bMargin").textContent="+"+fmt(sel-gpm,1)+t(" GPM（"+fmt(margin,0)+"%）"," GPM ("+fmt(margin,0)+"%)"," GPM（"+fmt(margin,0)+"%）"," GPM ("+fmt(margin,0)+" %)");
+    $("rWarn").innerHTML=margin<5?'<div class="warn">'+t("余量不足 5%：若日后可能增添洁具，建议直接升一档。","Less than 5% headroom: if more fixtures may be added later, go one size up.","餘量不足 5%：若日後可能增添潔具，建議直接升一檔。","Moins de 5 % de marge : si d'autres appareils peuvent s'ajouter plus tard, passez à la taille supérieure.")+'</div>':"";
+    $("rMatch").innerHTML=MODELS.filter(function(m){return m.gpm===sel}).map(function(m){
+      var sc=Math.min(78/m.a,42/m.e),tw=m.a*sc,th=m.e*sc,tx=63-tw/2,ty=52-th,py=52-m.d*sc;
+      var fig='<svg width="126" height="62" viewBox="0 0 126 62" role="img" aria-label="'+m.model+t(" 箱体比例示意"," tank proportion diagram"," 箱體比例示意"," schéma des proportions de la cuve")+'">'+
+        '<path d="M6 '+py+' H'+tx+' M'+(tx+tw)+' '+py+' H120" style="stroke:var(--accent-bright)" stroke-width="3"/>'+
+        '<rect x="'+tx+'" y="'+ty+'" width="'+tw+'" height="'+th+'" rx="3" fill="rgba(127,180,190,.16)" style="stroke:var(--diagram-line)" stroke-width="1.8"/>'+
+        '<path d="M'+(tx+3)+' '+(ty+th*0.32)+' H'+(tx+tw-3)+'" style="stroke:var(--amber)" stroke-width="3" stroke-linecap="round"/>'+
+        '<path d="M16 56 H110" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/></svg>';
+      return '<div class="match-card"><div class="mc-text"><div class="model"><span>'+m.model+'</span>'+
+        (m.note!=="—"?'<span class="tag">'+noteText(m)+'</span>':'')+'</div>'+
+        '<div class="dims">'+t("长 "+m.a+" × 宽 "+m.b+" × 高 "+m.e+" in","L "+m.a+" × W "+m.b+" × H "+m.e+" in","長 "+m.a+" × 寬 "+m.b+" × 高 "+m.e+" in","L "+m.a+" × l "+m.b+" × H "+m.e+" in")+'<br>'+t("D 值 "+m.d+" in · 接口 "+m.conn,"D "+m.d+" in · Connection "+m.conn,"D 值 "+m.d+" in · 接口 "+m.conn,"Cote D "+m.d+" in · Raccord "+m.conn)+'</div></div>'+
+        '<div class="mc-fig">'+fig+'</div></div>';
+    }).join("");
+  }
+  setScale(gpm,sel);highlightRows();
+}
+
+/* rating scale (log position) */
+function scalePos(v){
+  var lo=Math.log(5),hi=Math.log(160);
+  return Math.max(0,Math.min(100,(Math.log(Math.max(v,5))-lo)/(hi-lo)*100));
+}
+function setScale(gpm,sel){
+  $("scaleFill").style.width=(gpm?scalePos(gpm):0)+"%";
+  $("scaleMarker").style.left=(gpm?scalePos(gpm):0)+"%";
+  $("scaleTicks").innerHTML=RATINGS.map(function(r){
+    return '<span class="'+(r===sel?"on":"")+'" style="left:'+scalePos(r)+'%">'+r+'</span>';
+  }).join("");
+}
+
+/* ---------- model table ---------- */
+function renderFilters(){
+  var opts=["all"].concat(RATINGS);
+  $("filters").innerHTML=opts.map(function(o){
+    var label=o==="all"?t("全部","All","全部","Tous"):o+" GPM";
+    return '<button type="button" class="chip" data-f="'+o+'" aria-pressed="'+(String(state.filter)===String(o))+'">'+label+'</button>';
+  }).join("");
+  $("filters").querySelectorAll(".chip").forEach(function(ch){
+    ch.addEventListener("click",function(){
+      state.filter=ch.dataset.f==="all"?"all":+ch.dataset.f;
+      renderFilters();renderModels();
+    });
+  });
+}
+function renderModels(){
+  var rows=MODELS.filter(function(m){return state.filter==="all"||m.gpm===state.filter});
+  $("modelBody").innerHTML=rows.map(function(m){
+    return '<tr data-gpm="'+m.gpm+'"><td class="model" data-label="'+t("型号","Model","型號","Modèle")+'">'+m.model+'</td>'+
+      '<td class="num" data-label="'+t("铭牌 GPM","GPM","銘牌 GPM","GPM nominal")+'">'+m.gpm+'</td>'+
+      '<td class="num" data-label="'+t("长 A (in)","A (in)","長 A (in)","A (in)")+'">'+m.a+'</td>'+
+      '<td class="num" data-label="'+t("宽 B (in)","B (in)","寬 B (in)","B (in)")+'">'+m.b+'</td>'+
+      '<td class="num" data-label="'+t("高 E (in)","E (in)","高 E (in)","E (in)")+'">'+m.e+'</td>'+
+      '<td class="num" data-label="'+t("D 值 (in)","D (in)","D 值 (in)","D (in)")+'">'+m.d+'</td>'+
+      '<td class="num" data-label="'+t("接口","Connection","接口","Raccord")+'">'+m.conn+'</td>'+
+      '<td data-label="'+t("备注","Notes","備註","Remarques")+'">'+(m.note==="—"?"—":'<span class="note-tag">'+noteText(m)+'</span>')+'</td></tr>';
+  }).join("");
+  highlightRows();
+}
+function highlightRows(){
+  document.querySelectorAll("#modelBody tr").forEach(function(tr){
+    tr.classList.toggle("hl",state.selected!==null&&+tr.dataset.gpm===state.selected);
+  });
+}
+
+/* ---------- install tabs ---------- */
+var INSTALL=[
+ {tab:"地面 / 地下层",title:"地面安装（或地下层地面）",when:"空间充足、检修最方便时的首选",mode:"floor",steps:[
+   "把箱体放在<b>坚实、水平</b>的地面上，四周留出进出水管与开盖清理的空间。",
+   "流量控制装在最后一个洁具之后的排水管上，尽量靠近<b>最低洁具的下方</b>，进气口保持敞开。",
+   "若装在水槽下方，盖上至少留 <b>15 in</b>（50 GPM 需 21 in，矮型款 6 in）以便抽出挡板。",
+   "净高不够时改<b>半埋式</b>，不要硬塞；按 IN / OUT 标记方向安装。"]},
+ {tab:"半埋式",title:"半埋式安装",when:"槽下或层高受限、盖上净高不足时",mode:"semi",steps:[
+   "开孔让箱体下部沉入地面以下，<b>盖子仍可开启</b>、挡板能抽出。",
+   "盖上检修净高与地面式相同：多数型号 <b>15 in</b>，50 GPM 21 in，矮型款 6 in。",
+   "箱体保持水平并可靠支撑，给流量控制、进气口、通气管和清扫口留位。",
+   "适合地面式放不下、又不想整箱埋地的紧凑现场。"]},
+ {tab:"地埋式",title:"地埋式（盖与地面齐平）",when:"需要地面平整、无凸起设备时",mode:"buried",steps:[
+   "回填前先装好盖子并<b>注水至进出水口高度</b>，靠水重防止箱体移位。",
+   "四周<b>均匀回填、轻手压实</b>，不要用机械夯实直接压箱体。",
+   "标高不够时用厂家延长套件抬升（15–50 GPM 最高 18 in；7/10 GPM 无此配件）。",
+   "有泵车、叉车通行处须做<b>混凝土坑 + 承重盖</b>；地面面层施工前标记位置，勿被覆盖。"]},
+ {tab:"悬吊式",title:"悬吊式安装",when:"箱体需吊在楼板或结构下方时",mode:"hung",steps:[
+   "吊架由安装方提供，须能承托满载重量——手册示例载荷 <b>541 lb（246 kg）</b>。",
+   "满载含液体、油脂与沉渣，支撑不足是安全隐患，<b>吊装前先咨询工程师</b>。",
+   "吊好后仍须能开盖、抽挡板，并够得着进出水口、流量控制与通气连接。"]},
+ {tab:"XL 地埋（75–150）",title:"Endura XL 室内外地埋",when:"大流量 75 / 100 / 150 GPM 系统",mode:"xl",steps:[
+   "开挖范围每边至少超出箱体 <b>12 in</b>，箱底以下再挖 <b>6 in</b>。",
+   "埋深不超过 <b>6 ft（72 in）</b>（空气平衡通道至完成地面），延长套件最高 72 in。",
+   "箱体在压实碎石 / 豆石 / 砂垫层上<b>双向找平</b>。",
+   "地下水位高时可能需要锚固，由工程师决定做法；XL 标配承重盖与内部流量控制。"]}
+];
+
+var INSTALL_EN=[
+ {tab:"Floor / basement",title:"Floor-mounted (or basement floor)",when:"First choice when space allows and access is easiest",steps:[
+   "Set the tank on a <b>firm, level</b> floor, with room around it for inlet/outlet piping and lid removal for cleaning.",
+   "Install the flow control on the drain after the last fixture, as close as possible <b>below the lowest fixture</b>, air intake kept open.",
+   "Under a sink, leave at least <b>15 in</b> above the lid (21 in for 50 GPM, 6 in for the low-profile) so the baffles can be pulled out.",
+   "If headroom falls short, go <b>semi-recessed</b> instead of forcing it; orient by the IN / OUT markings."]},
+ {tab:"Semi-recessed",title:"Semi-recessed installation",when:"Under-sink or headroom limits leave too little clearance above the lid",steps:[
+   "Cut an opening so the lower tank sits below floor level while the <b>lid still opens</b> and baffles can be removed.",
+   "Clearance above the lid is the same as floor-mounted: <b>15 in</b> for most models, 21 in for 50 GPM, 6 in for the low-profile.",
+   "Keep the tank level and properly supported, with room for the flow control, air intake, vent and cleanouts.",
+   "Suits tight sites where floor-mounted won't fit but full burial is not wanted."]},
+ {tab:"Buried flush",title:"Buried (lid flush with floor)",when:"When the floor must stay flat with no raised equipment",steps:[
+   "Before backfilling, fit the lid and <b>fill with water to the inlet/outlet level</b> so its weight prevents shifting.",
+   "Backfill <b>evenly around all sides with light hand compaction</b>; never run mechanical compaction directly against the tank.",
+   "If elevations fall short, use the manufacturer's extension kit (up to 18 in for 15–50 GPM; none for 7/10 GPM).",
+   "Where pump trucks or forklifts pass, use a <b>concrete pit with a load-rated cover</b>; mark the location before flooring so it is never covered over."]},
+ {tab:"Suspended",title:"Suspended installation",when:"When the tank must hang below a slab or structure",steps:[
+   "The installer supplies the hanger, rated for the full loaded weight — the manual's example load is <b>541 lb (246 kg)</b>.",
+   "Full load includes liquid, grease and sediment; inadequate support is a safety hazard — <b>consult an engineer before suspending</b>.",
+   "Once hung, the lid must still open, baffles come out, and inlet, outlet, flow control and vent connections stay reachable."]},
+ {tab:"XL buried (75–150)",title:"Endura XL indoor / outdoor burial",when:"Large-flow 75 / 100 / 150 GPM systems",steps:[
+   "Excavate at least <b>12 in</b> beyond the tank on every side and <b>6 in</b> below its bottom.",
+   "Burial depth no more than <b>6 ft (72 in)</b> (air-balance passage to finished floor); extension kits up to 72 in.",
+   "Level the tank <b>in both directions</b> on a compacted gravel / pea-gravel / sand bed.",
+   "High water tables may require anchoring, as directed by an engineer; XL units include a load-rated cover and internal flow control."]}
+];
+var INSTALL_HANT=[
+ {tab:"地面 / 地下層",title:"地面安裝（或地下層地面）",when:"空間充足、檢修最方便時的首選",steps:[
+   "把箱體放在<b>堅實、水平</b>的地面上，四周留出進出水管與開蓋清理的空間。",
+   "流量控制裝在最後一個潔具之後的排水管上，盡量靠近<b>最低潔具的下方</b>，進氣口保持敞開。",
+   "若裝在水槽下方，蓋上至少留 <b>15 in</b>（50 GPM 需 21 in，矮型款 6 in）以便抽出擋板。",
+   "淨高不夠時改<b>半埋式</b>，不要硬塞；按 IN / OUT 標記方向安裝。"]},
+ {tab:"半埋式",title:"半埋式安裝",when:"槽下或層高受限、蓋上淨高不足時",steps:[
+   "開孔讓箱體下部沉入地面以下，<b>蓋子仍可開啟</b>、擋板能抽出。",
+   "蓋上檢修淨高與地面式相同：多數型號 <b>15 in</b>，50 GPM 21 in，矮型款 6 in。",
+   "箱體保持水平並可靠支撐，給流量控制、進氣口、通氣管和清掃口留位。",
+   "適合地面式放不下、又不想整箱埋地的緊湊現場。"]},
+ {tab:"地埋式",title:"地埋式（蓋與地面齊平）",when:"需要地面平整、無凸起設備時",steps:[
+   "回填前先裝好蓋子並<b>注水至進出水口高度</b>，靠水重防止箱體移位。",
+   "四周<b>均勻回填、輕手壓實</b>，不要用機械夯實直接壓箱體。",
+   "標高不夠時用廠家延長套件抬升（15–50 GPM 最高 18 in；7/10 GPM 無此配件）。",
+   "有泵車、叉車通行處須做<b>混凝土坑 + 承重蓋</b>；地面面層施工前標記位置，勿被覆蓋。"]},
+ {tab:"懸吊式",title:"懸吊式安裝",when:"箱體需吊在樓板或結構下方時",steps:[
+   "吊架由安裝方提供，須能承托滿載重量——手冊示例載荷 <b>541 lb（246 kg）</b>。",
+   "滿載含液體、油脂與沉渣，支撐不足是安全隱患，<b>吊裝前先諮詢工程師</b>。",
+   "吊好後仍須能開蓋、抽擋板，並夠得著進出水口、流量控制與通氣連接。"]},
+ {tab:"XL 地埋（75–150）",title:"Endura XL 室內外地埋",when:"大流量 75 / 100 / 150 GPM 系統",steps:[
+   "開挖範圍每邊至少超出箱體 <b>12 in</b>，箱底以下再挖 <b>6 in</b>。",
+   "埋深不超過 <b>6 ft（72 in）</b>（空氣平衡通道至完成地面），延長套件最高 72 in。",
+   "箱體在壓實碎石 / 豆石 / 砂墊層上<b>雙向找平</b>。",
+   "地下水位高時可能需要錨固，由工程師決定做法；XL 標配承重蓋與內部流量控制。"]}
+];
+var INSTALL_FR=[
+ {tab:"Au sol / sous-sol",title:"Pose au sol (ou sol de sous-sol)",when:"Premier choix quand la place le permet et que l'accès est le plus simple",steps:[
+   "Posez la cuve sur un sol <b>ferme et de niveau</b>, avec de la place autour pour la tuyauterie d'entrée/sortie et le retrait du couvercle pour le nettoyage.",
+   "Installez le régulateur de débit sur l'évacuation après le dernier appareil, le plus près possible <b>sous l'appareil le plus bas</b>, prise d'air dégagée.",
+   "Sous un évier, laissez au moins <b>15 in</b> au-dessus du couvercle (21 in pour 50 GPM, 6 in pour le profil bas) afin de pouvoir retirer les déflecteurs.",
+   "Si la hauteur libre manque, passez en <b>semi-encastré</b> plutôt que de forcer ; orientez selon les repères IN / OUT."]},
+ {tab:"Semi-encastré",title:"Installation semi-encastrée",when:"Quand la place sous l'évier ou la hauteur libre laisse trop peu de dégagement au-dessus du couvercle",steps:[
+   "Découpez une ouverture pour que le bas de la cuve soit sous le niveau du sol pendant que le <b>couvercle s'ouvre encore</b> et que les déflecteurs peuvent sortir.",
+   "Le dégagement au-dessus du couvercle est le même qu'en pose au sol : <b>15 in</b> pour la plupart des modèles, 21 in pour 50 GPM, 6 in pour le profil bas.",
+   "Gardez la cuve de niveau et bien appuyée, avec la place pour le régulateur de débit, la prise d'air, l'évent et les regards.",
+   "Convient aux endroits serrés où la pose au sol ne rentre pas mais où l'enfouissement complet n'est pas souhaité."]},
+ {tab:"Enfoui à fleur",title:"Enfoui (couvercle à fleur du sol)",when:"Quand le sol doit rester plat, sans équipement en saillie",steps:[
+   "Avant le remblayage, posez le couvercle et <b>remplissez d'eau jusqu'au niveau entrée/sortie</b> pour que son poids empêche tout déplacement.",
+   "Remblayez <b>uniformément tout autour, en compactant légèrement à la main</b> ; ne compactez jamais mécaniquement directement contre la cuve.",
+   "Si les niveaux ne suffisent pas, utilisez le kit de rehausse du fabricant (jusqu'à 18 in pour 15–50 GPM ; aucun pour 7/10 GPM).",
+   "Là où passent camions-pompes ou chariots élévateurs, prévoyez une <b>fosse en béton avec couvercle porteur</b> ; marquez l'emplacement avant la pose du revêtement de sol pour ne jamais le recouvrir."]},
+ {tab:"Suspendu",title:"Installation suspendue",when:"Quand la cuve doit être suspendue sous une dalle ou une structure",steps:[
+   "L'installateur fournit le support, dimensionné pour le poids total en charge — l'exemple du manuel est de <b>541 lb (246 kg)</b>.",
+   "La pleine charge comprend liquide, graisse et sédiments ; un support insuffisant est un danger — <b>consultez un ingénieur avant de suspendre</b>.",
+   "Une fois suspendue, le couvercle doit encore s'ouvrir, les déflecteurs sortir, et les raccords d'entrée, de sortie, de régulateur et d'évent rester accessibles."]},
+ {tab:"XL enfoui (75–150)",title:"Endura XL enfoui, intérieur / extérieur",when:"Systèmes à grand débit 75 / 100 / 150 GPM",steps:[
+   "Excavez au moins <b>12 in</b> au-delà de la cuve de chaque côté et <b>6 in</b> sous son fond.",
+   "Profondeur d'enfouissement de <b>6 ft (72 in)</b> au maximum (passage d'équilibrage d'air au sol fini) ; kits de rehausse jusqu'à 72 in.",
+   "Mettez la cuve <b>de niveau dans les deux sens</b> sur un lit compacté de gravier / gravier fin / sable.",
+   "Une nappe phréatique haute peut exiger un ancrage, selon les directives d'un ingénieur ; les modèles XL comprennent un couvercle porteur et un régulateur de débit interne."]}
+];
+function installSVG(mode){
+  var ink="style=\"stroke:var(--ink-2)\"",teal="style=\"stroke:var(--teal)\"",amber="style=\"stroke:var(--amber)\"";
+  var inkFill="style=\"fill:var(--ink-2)\"",tealFill="style=\"fill:var(--teal)\"";
+  var groundY={floor:196,semi:150,buried:96,hung:52,xl:84}[mode];
+  var tankY={floor:118,semi:104,buried:96,hung:120,xl:104}[mode];
+  var tankH=mode==="xl"?92:78,tankW=mode==="xl"?190:150,tankX=180-tankW/2;
+  var s="";
+  /* structure line for hung */
+  if(mode==="hung"){
+    s+='<rect x="30" y="34" width="300" height="12" style="fill:var(--ink-2)" opacity=".35"/>';
+    s+='<path d="M'+(tankX+18)+' 46 L'+(tankX+18)+' '+tankY+' M'+(tankX+tankW-18)+' 46 L'+(tankX+tankW-18)+' '+tankY+'" '+ink+' stroke-width="3" fill="none"/>';
+    s+='<text x="180" y="24" text-anchor="middle" font-size="12" '+inkFill+'>'+t("楼板 / 结构","Slab / structure","樓板 / 結構","Dalle / structure")+'</text>';
+  }
+  /* ground */
+  if(mode!=="hung"){
+    s+='<path d="M16 '+groundY+' H344" '+ink+' stroke-width="2.5"/>';
+    s+='<path d="M30 '+groundY+' l-9 11 M70 '+groundY+' l-9 11 M310 '+groundY+' l-9 11 M340 '+groundY+' l-9 11" '+ink+' stroke-width="1.6" opacity=".55"/>';
+    s+='<text x="330" y="'+(groundY-8)+'" text-anchor="end" font-size="12" '+inkFill+'>'+t("完成地面","Finished floor","完成地面","Sol fini")+'</text>';
+  }
+  /* clearance arrow for floor/semi */
+  if(mode==="floor"||mode==="semi"){
+    s+='<path d="M'+(tankX+tankW+26)+' '+tankY+' V'+(tankY-52)+'" '+teal+' stroke-width="2" stroke-dasharray="4 3"/>';
+    s+='<text x="'+(tankX+tankW+34)+'" y="'+(tankY-22)+'" font-size="12" '+tealFill+' font-weight="700">'+t("盖上净高","Clearance","蓋上淨高","Dégagement")+'</text>';
+    s+='<text x="'+(tankX+tankW+34)+'" y="'+(tankY-6)+'" font-size="12" '+tealFill+'>≥15 in</text>';
+  }
+  if(mode==="xl"){
+    s+='<path d="M'+(tankX-34)+' '+groundY+' V'+(tankY+tankH)+'" '+teal+' stroke-width="2" stroke-dasharray="4 3"/>';
+    s+='<text x="'+(tankX-42)+'" y="'+(tankY+44)+'" text-anchor="end" font-size="12" '+tealFill+' font-weight="700">'+t("埋深 ≤72 in","≤72 in","埋深 ≤72 in","Prof. ≤72 in")+'</text>';
+  }
+  /* pipes */
+  var pipeY=tankY+26;
+  s+='<path d="M28 '+(pipeY-34)+' h44 v34 h'+(tankX-72)+'" fill="none" '+teal+' stroke-width="3"/>';
+  s+='<path d="M'+(tankX+tankW)+' '+pipeY+' h56" fill="none" '+teal+' stroke-width="3"/>';
+  s+='<text x="52" y="'+(pipeY-44)+'" text-anchor="middle" font-size="12" '+inkFill+'>'+t("来自水槽","From sink","來自水槽","De l'évier")+'</text>';
+  s+='<text x="'+(tankX+tankW+30)+'" y="'+(pipeY-12)+'" text-anchor="middle" font-size="12" '+inkFill+'>'+t("排水","Drain","排水","Évacuation")+'</text>';
+  /* tank */
+  s+='<rect x="'+tankX+'" y="'+tankY+'" width="'+tankW+'" height="'+tankH+'" rx="9" style="fill:var(--teal-soft)" '+ink+' stroke-width="2.5"/>';
+  s+='<rect x="'+tankX+'" y="'+tankY+'" width="'+tankW+'" height="12" rx="6" fill="none" '+ink+' stroke-width="2"/>';
+  s+='<path d="M'+(tankX+8)+' '+(tankY+34)+' h'+(tankW-16)+'" '+amber+' stroke-width="5" stroke-linecap="round"/>';
+  s+='<path d="M'+(tankX+tankW*0.36)+' '+(tankY+12)+' v'+(tankH-24)+' M'+(tankX+tankW*0.64)+' '+(tankY+12)+' v'+(tankH-24)+'" '+ink+' stroke-width="2.2" opacity=".6"/>';
+  s+='<text x="'+(tankX+10)+'" y="'+(pipeY-8)+'" font-size="11" font-weight="700" '+tealFill+'>IN</text>';
+  s+='<text x="'+(tankX+tankW-30)+'" y="'+(pipeY-8)+'" font-size="11" font-weight="700" '+tealFill+'>OUT</text>';
+  s+='<text x="180" y="'+(tankY+tankH+24)+'" text-anchor="middle" font-size="12.5" '+inkFill+'>'+t("隔油器（油脂层 / 挡板）","Interceptor (grease layer / baffles)","隔油器（油脂層 / 擋板）","Séparateur (graisse / déflecteurs)")+'</text>';
+  return s;
+}
+function renderInstall(idx){
+  state.installIdx=idx;
+  var src={zh:INSTALL,en:INSTALL_EN,hant:INSTALL_HANT,fr:INSTALL_FR}[state.lang]||INSTALL;
+  $("installTabs").innerHTML=src.map(function(item,i){
+    return '<button type="button" class="tab" role="tab" data-i="'+i+'" aria-selected="'+(i===idx)+'">'+item.tab+'</button>';
+  }).join("");
+  $("installTabs").querySelectorAll(".tab").forEach(function(b){
+    b.addEventListener("click",function(){renderInstall(+b.dataset.i)});
+  });
+  var cur=src[idx];
+  $("instTitle").textContent=cur.title;
+  $("instWhen").textContent=cur.when;
+  $("instSteps").innerHTML=cur.steps.map(function(step){return "<li>"+step+"</li>"}).join("");
+  $("installSvg").innerHTML=installSVG(INSTALL[idx].mode);
+}
+
+/* ---------- controls ---------- */
+function setDrain(min){
+  state.drain=min;
+  $("drain2").setAttribute("aria-pressed",min===2);
+  $("drain1").setAttribute("aria-pressed",min===1);
+  compute();
+}
+$("drain2").addEventListener("click",function(){setDrain(2)});
+$("drain1").addEventListener("click",function(){setDrain(1)});
+function setUnit(u){
+  state.unit=u;
+  $("unitIn").setAttribute("aria-pressed",u==="in");
+  $("unitCm").setAttribute("aria-pressed",u==="cm");
+  renderSinks();compute();
+}
+$("unitIn").addEventListener("click",function(){setUnit("in")});
+$("unitCm").addEventListener("click",function(){setUnit("cm")});
+document.querySelectorAll("[data-lang]").forEach(function(b){
+  b.addEventListener("click",function(){setLang(b.dataset.lang)});
+});
+document.querySelectorAll("[data-theme-btn]").forEach(function(b){
+  b.addEventListener("click",function(){setTheme(b.dataset.themeBtn)});
+});
+$("addSink").addEventListener("click",function(){
+  sinks.push({name:t("水槽 ","Sink ","水槽 ","Évier ")+(sinks.length+1),l:"",w:"",h:"",c:1});
+  renderSinks();compute();
+  var el=$("s"+(sinks.length-1)+"-l");if(el)el.focus();
+});
+$("loadExample").addEventListener("click",function(){
+  sinks=exampleSinks();
+  renderSinks();compute();
+});
+$("resetBtn").addEventListener("click",function(){
+  sinks=[{name:t("水槽 1","Sink 1","水槽 1","Évier 1"),l:"",w:"",h:"",c:1}];
+  renderSinks();compute();
+  var el=$("s0-l");if(el)el.focus();
+});
+$("copyBtn").addEventListener("click",function(){
+  if(state.calcGpm===null)return;
+  var lines=[t("隔油器选型结论（排水时间 "+state.drain+" 分钟）","Grease interceptor sizing result (drain time "+state.drain+" min)","隔油器選型結論（排水時間 "+state.drain+" 分鐘）","Résultat du dimensionnement du séparateur de graisses (temps de vidange : "+state.drain+" min)")];
+  sinks.forEach(function(s){
+    var r=sinkCalc(s);
+    if(r)lines.push("- "+s.name+t("：",": ","："," : ")+trim(s.l)+"×"+trim(s.w)+"×"+trim(s.h)+" in ×"+s.c+t(" 格"," bowls"," 格"," bacs")+" = "+fmt(r.gpm,2)+" GPM");
+  });
+  lines.push(t("合并计算流量：","Combined calculated flow: ","合併計算流量：","Débit calculé combiné : ")+fmt(state.calcGpm,2)+" GPM");
+  if(state.selected===null){lines.push(t("结论：超过 150 GPM，需拆分系统或更大设施。","Conclusion: over 150 GPM — split the system or use a larger unit.","結論：超過 150 GPM，需拆分系統或更大設施。","Conclusion : plus de 150 GPM — divisez le système ou utilisez un modèle plus grand."))}
+  else{
+    lines.push(t("选用铭牌规格：","Selected nameplate size: ","選用銘牌規格：","Taille nominale choisie : ")+state.selected+" GPM");
+    lines.push(t("匹配型号：","Matching models: ","匹配型號：","Modèles correspondants : ")+MODELS.filter(function(m){return m.gpm===state.selected})
+      .map(function(m){return m.model+t("（"," (","（"," (")+m.a+"×"+m.b+"×"+m.e+" in, D "+m.d+", "+m.conn+t("）",")","）",")")}).join(t("；","; ","；"," ; ")));
+  }
+  lines.push(t("注：最终规格以当地规范为准。","Note: final size is subject to local code.","註：最終規格以當地規範為準。","Note : la taille finale est soumise au code local."));
+  var text=lines.join("\n");
+  function done(){$("copyOk").hidden=false;setTimeout(function(){$("copyOk").hidden=true},2200)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done()}catch(e){}
+    document.body.removeChild(ta);
+  }
+});
+
+/* ---------- init ---------- */
+sinks=exampleSinks();
+renderSinks();renderFilters();renderModels();renderInstall(0);compute();
+})();
+</script>
+</body>
+</html>
